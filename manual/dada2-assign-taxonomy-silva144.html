@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="en">
+<head><title></title></head>
+<body>
+
+<h2>Assign taxonomy</h2>
+
+<h3>Description</h3>
+
+<p>
+Given a sequence table saved as a .Rda object, this tool assigns taxonomy to the sequence variants (ASVs) and outputs a taxonomy table.
+
+This is a temporary tool in use while Chipster is being updated to use Silva v.144. The user must provide the Silva v.144 reference files. How to do this:
+
+<ol>
+<li>Download the files from this page: <a href="https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU">https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU</a></li>
+<ul>
+  <li>For genus level assignment: <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_nr99_v144_toGenus_trainset.fa.gz">silva_nr99_v144_toGenus_trainset.fa.gz</a> </li>
+  <li> For species level assignment: <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_nr99_v144_toSpecies_trainset.fa.gz">silva_nr99_v144_toSpecies_trainset.fa.gz</a> and <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_v144_assignSpecies.fa.gz">silva_v144_assignSpecies.fa.gz</a>
+  </li>
+</ul></li>
+<li>
+Use the "Add file" button and "Upload file(s)" to upload the files to Chipster. The files can be used as they are and don't need to be uncompressed. </li>
+<li>
+In the parameter "Own reference training fasta for assignTaxonomy", provide 
+<ul>
+  <li> Genus level assignment: <i>silva_nr99_v144_toGenus_trainset.fa.gz</i></li>
+  <li> Species level assignment: <i>silva_nr99_v144_toSpecies_trainset.fa.gz</i></li>
+</ul></li>
+<li>If assigning sequences to species level is set to "yes", also provide in the parameter "Own reference training fasta for assignSpecies" the file <i>silva_v144_assignSpecies.fa.gz</i>.
+</li>
+</ol>
+<p>Please note that the taxonomic assignments for the new Kingdom level in Silva v.144 are not included in the results, because including this level is not yet compatible with the analysis tools available in Chipster.
+</p>
+<p>
+Note that the DADA2 formatted v.144 Silva reference fastas are optimized for classification of bacteria and archaea and aren't 
+suitable for classifying eukaryotes.
+</p>
+<h3>Parameters</h3>
+<ul>
+  <li>The minimum bootstrap confidence for assigning a taxonomic level. (0 - 100 ) [50]</li>
+  <li>Try the reverse-complement of each sequence for classification if it is a better match to the reference sequence</li>
+  <li>Assign the sequences to the species level (yes, no) [no]</li>
+  <li>Combine the taxonomy and the sequence table. (yes, no) [yes]</li>
+</ul>
+
+<h3>Details</h3>
+<p>
+This tool uses the assignTaxonomy() and assignSpecies() functions to assign taxonomy to the sequence variants.
+AssignTaxonomy() uses naive Bayesian classifier method of <a href="http://www.ncbi.nlm.nih.gov/pmc/articles/PMC1950982/"> Wang et.al 2007</a> 
+to assign taxonomy across multiple ranks (Kingdom to Genus). 
+<br>
+<br>
+You can specify the minimum bootstrap confidence for assigning a taxonomic level during the assignTaxonomy() function. 
+By default it's set to 50 which is the recommended threshold for sequences of 250nts. Otherwise, the recommended threshold is
+80. 
+<br>
+The minimum bootsrap confidence of 50 means that at least 50 of the 100 bootstraps needs to return the same genus
+for those sequences. 
+<br>
+<br>
+If you set the try reverse-complement parameter to be yes, use the reverse-complement of each sequences for classification if it is a better match to the reference sequences than the original sequence.
+<br>
+<br>
+Please provide the reference FASTA file of Silva v.144 as input. See: <a href="https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU">Silva reference set</a> 
+<br> 
+For other DADA2 supported reference FASTAs check this link: <a href="https://benjjneb.github.io/dada2/training.html">Taxonomic reference data</a>.
+<br>If you want to use those reference files, for example the UNITE files for ITS taxonomic assignment,
+ you can download the reference FASTAs from the page and give as input for this tool. 
+<br>
+<br>
+For ITS data, download the general FASTA release of the UNITE database from <a href="https://unite.ut.ee/repository.php">here</a>.
+<br>
+As of the version 138 release, the SILVA databases and all the files provided for
+download are freely available for academic and commercial use as long as SILVA
+is credited as original author and a link to the full license is provided.
+See: <a href="https://www.arb-silva.de/silva-license-information">Silva license</a>
+<br>For more information on the v.144 release, check this: <a href="https://www.arb-silva.de/documentation/release-144/">Silva 144 release information</a>
+<br>
+<br>
+If the assign species parameter is set to "yes", the addSpecies() command is used for the species level assignment. 
+AddSpecies() function uses exact (100% identity) string matching against a reference database to assign genus species binomials. 
+<br> So the query sequence is compared against all the reference sequences that had binomial genus-species nomenclature assigned, 
+and the genus-species of all exact matches are recorded and returned if it is unambiguous
+<br>
+The 100% identity/exact matching seems to be the best way for species level assignment to 16S amplicon data.
+<a href="https://academic.oup.com/bioinformatics/article/34/14/2371/4913809">Species level assignment</a>
+<br>
+<br>
+The assignTaxonomy() function can also be used for species level assignment, if the reference file contains the species level information.
+<br>
+Please provide it as input the DADA2 formatted Silva v.144 reference file (silva_v144_assignSpecies.fa) as input. This temporary tool version does not have pre-downloaded default reference files. 
+<br> 
+<br> 
+For more information about the taxonomy assignment, please check: <a href="https://benjjneb.github.io/dada2/assign.html">Taxonomic Assignment</a>
+<br> 
+For formatting custom databases/reference FASTAs check the end of this page: <a href="https://benjjneb.github.io/dada2/training.html">Taxonomic reference data</a>
+<br> 
+<br> 
+To make the visualisation easier, the names of the ASV sequences are changed in the .tsv
+tables to ASV1, ASV2 ... <br>.Rda objects have still the original row and columnames.
+
+</p>
+<h3>Output</h3>
+<p>
+The analysis output consists of the following:
+<ul>
+    <li>taxonomy-assignment-matrix.Rda: Taxonomy sequence table saved as a .RDA object. </li>
+    <li>taxonomy_assignment.tsv: Taxonomy table where rownames are changed to ASV1, ASV2... and columnames are the taxonomies</li>
+    <li>taxa_seqtab_combined.tsv: Taxonomy and sequence (ASV) table combined in a .tsv table where rownames are changed to ASV1, ASV2... and columnames are the taxonomies and the sample names.</li>
+</ul>
+</p>
+
+<h3>References</h3>
+<p>
+check assignTaxonomy() and addSpecies() commands from the dada2 manual: <br>
+<a href=https://www.bioconductor.org/packages/devel/bioc/manuals/dada2/man/dada2.pdf> DADA2 manual </a> 
+<br>
+<a href="https://benjjneb.github.io/dada2/tutorial.html">DADA2 tutorial</a>
+<br>
+<a href="https://benjjneb.github.io/dada2/assign.html">Taxonomic Assignment</a>
+<br>
+By Robert c Edgar, 2018:
+<a href="https://academic.oup.com/bioinformatics/article/34/14/2371/4913809">Updating the 97% identity threshold for 16S ribosomal RNA OTUs</a>
+<br>
+<a href="https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU">Silva reference set</a> 
+<br>
+<a href="https://www.arb-silva.de/documentation/release-144/">Silva 144 release documentation</a>
+<br>
+<br>
+by Callahan BJ, McMurdie PJ, Rosen MJ, Han AW, Johnson AJ, Holmes SP (2016). 13(7), 581-3. <br>
+<a href="https://www.researchgate.net/publication/345890170_DADA2_High_resolution_sample_inference_from_amplicon_data"> DADA2: High resolution sample inference from Illumina amplicon data. Nature Methods </a> 
+</p>
+</body>
