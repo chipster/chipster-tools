@@ -1,6 +1,6 @@
 # TOOL dada2-assign-taxonomy-silva144.R: "Assign taxonomy with Silva v.144" (Assign taxonomy to the sequence variants. This tool uses SILVA v.144 reference files for assignment and temporarily requires downloading and importing the reference files to Chipster. Please see the full manual page for instructions. The names of the ASV sequences are changed to ASV1, ASV2... just for visualisation. Check the manual for more information.)
 # INPUT seqtab_nochim.Rda: "Seqtab object saved as .Rda file." TYPE GENERIC (File is produced with tool "Make contigs and remove chimeras" and named seqtab_nochim.Rda.)
-# INPUT OPTIONAL taxa_reference.fasta: "Own reference training fasta for assignTaxonomy" TYPE GENERIC (Provide the Silva 144 genus-level reference file, or the species-level reference file when assigning taxonomy to species level.)
+# INPUT OPTIONAL taxa_reference.fasta: "Own reference training fasta for assignTaxonomy" TYPE GENERIC (Provide the Silva 144 genus-level reference file.)
 # INPUT OPTIONAL species_reference.fasta: "Own reference training fasta for assignSpecies" TYPE GENERIC (Provide the Silva 144 assignSpecies file for exact, 100% identity, species level assignment.)
 # OUTPUT taxonomy-assignment-matrix.Rda
 # OUTPUT OPTIONAL taxa_seqtab_combined.tsv
@@ -55,7 +55,7 @@ taxa <- assignTaxonomy(
 )
 
 # temporary fix for Silva 144 (Silva 144 has "domain" as the new highest taxonomic level but DADA2 doesn't output it yet)
-# for now, removing the new level Kingdom, because including it breaks analysis tools
+# for now, removing the new level Kingdom (2nd column), because including it breaks analysis tools
 taxa <- subset(taxa, select = -Phylum)
 colnames(taxa) <- c("Domain", "Phylum", "Class", "Order", "Family", "Genus")
 
@@ -82,7 +82,6 @@ if (species == "yes") {
     # run addSpecies()
     taxa <- addSpecies(taxa, path2, tryRC = tryrc)
 }
-
 
 # save the taxonomy table as taxonomy-assignment-matrix.Rda
 save(taxa, file = "taxonomy-assignment-matrix.Rda")
