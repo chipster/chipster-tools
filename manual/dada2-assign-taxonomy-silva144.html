@@ -16,7 +16,7 @@ This is a temporary tool in use while Chipster is being updated to use Silva v.1
 <li>Download the files from this page: <a href="https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU">https://www.arb-silva.de/current-release/DADA2/1.36.0/SSU</a></li>
 <ul>
   <li>For genus level assignment: <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_nr99_v144_toGenus_trainset.fa.gz">silva_nr99_v144_toGenus_trainset.fa.gz</a> </li>
-  <li> For species level assignment: <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_nr99_v144_toSpecies_trainset.fa.gz">silva_nr99_v144_toSpecies_trainset.fa.gz</a> and <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_v144_assignSpecies.fa.gz">silva_v144_assignSpecies.fa.gz</a>
+  <li> For species level assignment additionally: <a href="https://www.arb-silva.de/fileadmin/silva_databases/current/DADA2/1.36.0/SSU/silva_v144_assignSpecies.fa.gz">silva_v144_assignSpecies.fa.gz</a>
   </li>
 </ul></li>
 <li>
@@ -24,8 +24,7 @@ Use the "Add file" button and "Upload file(s)" to upload the files to Chipster. 
 <li>
 In the parameter "Own reference training fasta for assignTaxonomy", provide 
 <ul>
-  <li> Genus level assignment: <i>silva_nr99_v144_toGenus_trainset.fa.gz</i></li>
-  <li> Species level assignment: <i>silva_nr99_v144_toSpecies_trainset.fa.gz</i></li>
+  <li><i>silva_nr99_v144_toGenus_trainset.fa.gz</i></li>
 </ul></li>
 <li>If assigning sequences to species level is set to "yes", also provide in the parameter "Own reference training fasta for assignSpecies" the file <i>silva_v144_assignSpecies.fa.gz</i>.
 </li>
@@ -87,9 +86,7 @@ The 100% identity/exact matching seems to be the best way for species level assi
 <a href="https://academic.oup.com/bioinformatics/article/34/14/2371/4913809">Species level assignment</a>
 <br>
 <br>
-The assignTaxonomy() function can also be used for species level assignment, if the reference file contains the species level information.
-<br>
-Please provide it as input the DADA2 formatted Silva v.144 reference file (silva_v144_assignSpecies.fa) as input. This temporary tool version does not have pre-downloaded default reference files. 
+The assignTaxonomy() function can also be used for species level assignment, if the reference file contains the species level information. This option is only recommended for long-read data.
 <br> 
 <br> 
 For more information about the taxonomy assignment, please check: <a href="https://benjjneb.github.io/dada2/assign.html">Taxonomic Assignment</a>
