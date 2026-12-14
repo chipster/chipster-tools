@@ -14,7 +14,7 @@
 # PARAMETER OPTIONAL triml: "The number of nucleotides to remove from start of each read" TYPE INTEGER FROM 0 DEFAULT 0 (The number of nucleotides to remove from the start of each read. If both truncLen and trimLeft are provided, filtered reads will have length truncLen - trimLeft.)
 # PARAMETER OPTIONAL minlen: "Remove reads which are shorter than this" TYPE INTEGER FROM 0 DEFAULT 0 (Removes reads which are shorter than the specified value. Min length is enforced after all other trimming and truncation. This parameter is especially usefull when truncLen parameter is not used for example with ITS data.)
 # RUNTIME R-4.4.3-asv
-# SLOTS 2
+# SLOTS 1
 # TOOLS_BIN ""
 
 # ES 15.07.2022
@@ -39,11 +39,19 @@ file.list <- scan("tar.contents", what = "", sep = "\n")
 if (length(file.list) == 0) {
     stop(paste("CHIPSTER-NOTE: ", "It seems your input file is not a valid Tar package. Please check your input file."))
 }
-# Check if tar packa contains folders
+# Check if tar package contains folders
 if (grepl("/", file.list[1])) {
     stop(paste(
         "CHIPSTER-NOTE: ",
         "It seems your Tar package contains folders. The FASTQ files need to be in the root of the package, not in subfolders."
+    ))
+}
+
+# Check that there are no hyphens in the file names
+if (any(grepl("-", file.list, fixed = TRUE))) {
+    stop(paste(
+        "CHIPSTER-NOTE: Some file names contain - , and samples names will not be recognised correctly. Please replace hyphens with underscores in these files:",
+        paste(file.list[grepl("-", file.list, fixed = TRUE)], collapse = ", ")
     ))
 }
 
