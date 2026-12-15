@@ -279,27 +279,12 @@ if ("BANKSY" %in% Reductions(seurat_obj) && "banksy_cluster" %in% colnames(seura
 p <- SpatialDimPlot(seurat_obj)
 plots[["spatial"]] <- p
 
-output_dir <- file.path(getwd(), "Integration_plots")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Number the files so that the PDF pages keep the plotting order
-png_files <- file.path(output_dir, sprintf("%02d_%s.png", seq_along(plots), names(plots)))
+# Save plots
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-for (i in seq_along(plots)) {
-    agg_png(
-        filename = png_files[i],
-        width = 12,
-        height = 8,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[i]])
-    dev.off()
-}
+save_plots_as_pdf(plots, pdf_file = "RCTD_cell_type_plots.pdf", png_dir = "/Integration_plots")
 
-images <- image_read(png_files)
-image_write(images, format = "pdf", path = "RCTD_cell_type_plots.pdf", density = 300)
 
 save(seurat_obj, file = "seurat_obj_integrated.Robj")
 

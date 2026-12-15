@@ -339,32 +339,37 @@ for (i in seq_along(assay_names)) {
 }
 
 # Loop over the plots and save each as a separate PNG
-for (nm in names(plots)) {
-    agg_png(
-        filename = file.path(output_dir, paste0(nm, ".png")),
-        width = 10,
-        height = 10,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[nm]])
-    dev.off()
-}
+# for (nm in names(plots)) {
+#     agg_png(
+#         filename = file.path(output_dir, paste0(nm, ".png")),
+#         width = 10,
+#         height = 10,
+#         res = 300,
+#         bitsize = 16,
+#         units = "in"
+#     )
+#     print(plots[[nm]])
+#     dev.off()
+# }
 
-png_files <- list.files(
-    output_dir,
-    pattern = "\\.png$",
-    full.names = TRUE
-)
+# png_files <- list.files(
+#     output_dir,
+#     pattern = "\\.png$",
+#     full.names = TRUE
+# )
 
-# Sort them so the PDF follows assay -> plot order
-png_files <- sort(png_files)
+# # Sort them so the PDF follows assay -> plot order
+# png_files <- sort(png_files)
 
-# Read all PNGs
-images <- image_read(png_files)
+# # Read all PNGs
+# images <- image_read(png_files)
 
-image_write(images, format = "pdf", path = "clustering_plots.pdf")
+# image_write(images, format = "pdf", path = "clustering_plots.pdf")
+
+source(file.path(chipster.common.lib.path, "image-save.R"))
+
+save_plots_as_pdf(plots, pdf_file = "clustering_plots.pdf", png_dir = "/Clustering_plots")
+
 
 # Make this the default since this is the recommended assay for this type of analysis by Seurat
 
