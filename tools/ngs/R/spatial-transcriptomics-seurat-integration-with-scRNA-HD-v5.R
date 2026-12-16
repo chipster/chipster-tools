@@ -16,8 +16,6 @@
 
 # In this tool Spatial.008um assay is always used by default, for now.
 assay <- as.character("Spatial.008um")
-#dims.reduction <- dims.reduction
-#num_cores <- as.numeric(chipster.threads.max)
 
 library(Seurat)
 library(ggplot2)
@@ -40,10 +38,7 @@ if (!assay %in% Assays(seurat_obj)) {
 
 print("Sketching the data")
 
-# The input already has a "sketch" assay from the clustering tool, possibly made before
-# the data was subset. Make a new sketch under new names, so that ProjectData() doesn't
-# reuse the old full.pca.sketch, umap.sketch or the neighbors it has cached in the object.
-# The clustering results (seurat_cluster.projected, full.umap.sketch) stay untouched.
+
 sketch.ncells <- 50000
 sketch_assay <- "sketch.rctd"
 pca_sketch <- "pca.rctd"
