@@ -118,14 +118,24 @@ if (celltype_colnames %in% colnames(ref@meta.data)) {
 
 print(paste0("Idents of the ref: ", head(Idents(ref), 10)))
 
-counts <- ref[["RNA"]]$counts
+# This round function needed to check, with some scRNA ref data they are not integers and thus cause error
+counts <- round(ref[["RNA"]]$counts)
 cluster <- as.factor(ref[[celltype_colnames, drop = TRUE]])
-nUMI <- ref$nCount_RNA
+
+# That also affects nUMI calculation a bit, can be done like here (commented out)
+# However nUMI is completely optional param in rctd according to their tutorial so maybe the safest to just leeave it
+#Though seurat vignette does compute and use the "nUMI"
+
+#nUMI <- round(ref$nCount_RNA)
+
+#nUMI <- colSums(counts)
+#nUMI <- colSums(counts)
 levels(cluster) <- gsub("/", "-", levels(cluster))
 cluster <- droplevels(cluster)
 
 # create the RCTD reference object
-reference <- Reference(counts, cluster, nUMI)
+#reference <- Reference(counts, cluster, nUMI)
+reference <- Reference(counts, cluster)
 
 # Free up memory
 rm(ref, counts, cluster, nUMI)
