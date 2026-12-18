@@ -39,6 +39,13 @@ if (any(grepl("/", file.list))) {
     ))
 }
 
+# Check that there are no hyphens in the file names
+if (any(grepl("-", file.list, fixed = TRUE))) {
+    stop(paste(
+        "CHIPSTER-NOTE: File names can't contain - in the OTU workflow. Please rename these files:",
+        paste(file.list[grepl("-", file.list, fixed = TRUE)], collapse = ", ")
+    ))
+}
 
 # Input is a tar file: make input and output folder and create file samples.fastq.txt
 system("mkdir input_folder")

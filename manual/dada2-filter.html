@@ -39,6 +39,10 @@
         them based on the user specified parameters. The FASTQ files in the tar package can be compressed.
         <br>
         <br>
+        File names should start with a sample identifier followed by an underscore (see more details below). If your file names
+        use hyphen as a separator, samples names will not be identified correctly. In this case, rename the files and replace the hyphens with underscores.
+        <br>
+        <br>
         The data can be either paired or single end reads, but you need to specify the right type in the parameter tab.
         If the reads are single end, use the parameters for forward reads! Then the reverse parameters "Truncate reverse
         reads after this amount of bases" and

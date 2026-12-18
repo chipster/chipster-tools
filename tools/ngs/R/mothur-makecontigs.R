@@ -11,7 +11,7 @@
 
 # ML 02.03.2016
 # AMS 16.03.2017: Changed to use single tar file as input
-# ES 1.12.2022 Changed to use new mothur version 1.48, produce count file not a gorup file
+# ES 1.12.2022 Changed to use new mothur version 1.48, produce count file not a group file
 
 # OUTPUT log3.txt
 
@@ -33,7 +33,7 @@ file.list <- scan("tar.contents", what = "", sep = "\n")
 if (length(file.list) == 0) {
     stop(paste("CHIPSTER-NOTE: ", "It seems your input file is not a valid Tar package. Please check your input file."))
 }
-# Check if tar packa contains folders
+# Check if tar package contains folders
 if (any(grepl("/", file.list))) {
     stop(paste(
         "CHIPSTER-NOTE: ",
@@ -50,6 +50,15 @@ if (length(file.list) == 0) {
         "It seems your Tar package contains no FASTQ files. Files whose name starts with a dot are not used."
     ))
 }
+
+# Check that there are no hyphens in the file names
+if (any(grepl("-", file.list, fixed = TRUE))) {
+    stop(paste(
+        "CHIPSTER-NOTE: File names can't contain - in the OTU workflow. Please rename these files:",
+        paste(file.list[grepl("-", file.list, fixed = TRUE)], collapse = ", ")
+    ))
+}
+
 # Don't let the tar package replace the input files of the job, or stand in for the optional input_list
 reserved <- file.list[file.exists(file.list) | file.list == "input_list"]
 if (length(reserved) > 0) {
