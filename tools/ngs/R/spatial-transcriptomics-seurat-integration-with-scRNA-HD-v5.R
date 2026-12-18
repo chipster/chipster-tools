@@ -16,8 +16,6 @@
 
 # In this tool Spatial.008um assay is always used by default, for now.
 assay <- as.character("Spatial.008um")
-#dims.reduction <- dims.reduction
-#num_cores <- as.numeric(chipster.threads.max)
 
 library(Seurat)
 library(ggplot2)
@@ -40,10 +38,7 @@ if (!assay %in% Assays(seurat_obj)) {
 
 print("Sketching the data")
 
-# The input already has a "sketch" assay from the clustering tool, possibly made before
-# the data was subset. Make a new sketch under new names, so that ProjectData() doesn't
-# reuse the old full.pca.sketch, umap.sketch or the neighbors it has cached in the object.
-# The clustering results (seurat_cluster.projected, full.umap.sketch) stay untouched.
+
 sketch.ncells <- 50000
 sketch_assay <- "sketch.rctd"
 pca_sketch <- "pca.rctd"
@@ -279,27 +274,12 @@ if ("BANKSY" %in% Reductions(seurat_obj) && "banksy_cluster" %in% colnames(seura
 p <- SpatialDimPlot(seurat_obj)
 plots[["spatial"]] <- p
 
-output_dir <- file.path(getwd(), "Integration_plots")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Number the files so that the PDF pages keep the plotting order
-png_files <- file.path(output_dir, sprintf("%02d_%s.png", seq_along(plots), names(plots)))
+# Save plots
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-for (i in seq_along(plots)) {
-    agg_png(
-        filename = png_files[i],
-        width = 12,
-        height = 8,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[i]])
-    dev.off()
-}
+save_plots_as_pdf(plots, pdf_file = "RCTD_cell_type_plots.pdf", png_dir = "/Integration_plots")
 
-images <- image_read(png_files)
-image_write(images, format = "pdf", path = "RCTD_cell_type_plots.pdf", density = 300)
 
 save(seurat_obj, file = "seurat_obj_integrated.Robj")
 
