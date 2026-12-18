@@ -14,6 +14,7 @@
 # 2023-09-08 IH add percent.rb to QC
 # 2024-03-21 EP Update to Seurat v5
 # 2025-06-26 ML Add HB plotting on top of tissue image
+# 2026-12-18 JV Add human HB genes to percent.hb
 
 library(Seurat)
 library(ggplot2)
@@ -103,7 +104,7 @@ seurat_obj@meta.data$orig.ident <- sample_name
 pdf(file = "QC_plots.pdf", width = 13, height = 7)
 
 seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-|^mt-|^Mt-")
-seurat_obj[["percent.hb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^Hb.*-")
+seurat_obj[["percent.hb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^Hb.*-|^HB.*")
 seurat_obj[["percent.rb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^RPS|^RPL|^rps|^rpl|^Rps|^Rpl")
 
 VlnPlot(seurat_obj, features = c("nCount_Spatial", "nFeature_Spatial"), pt.size = 0.1, ncol = 2) + NoLegend()
