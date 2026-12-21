@@ -47,15 +47,6 @@ if (grepl("/", file.list[1])) {
     ))
 }
 
-# Check that there are no hyphens in the file names
-# Removed because hyphens in sample identifier works ok if the rest of the file name has underscores
-#if (any(grepl("-", file.list, fixed = TRUE))) {
-#    stop(paste(
-#        "CHIPSTER-NOTE: Some file names contain - , and samples names will not be recognised correctly. Please replace hyphens with underscores in these files:",
-#        paste(file.list[grepl("-", file.list, fixed = TRUE)], collapse = ", ")
-#    ))
-#}
-
 # Make input and output folders
 system("mkdir input_folder")
 system("mkdir output_folder")
