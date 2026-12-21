@@ -36,6 +36,13 @@ sample2 sample2_L001_R1_001.fastq sample2_L001_R2_001.fastq <br>
 sample3 sample3_L001_R1_001.fastq sample3_L001_R2_001.fastq <br>
 etc.
 </p>
+
+<p>
+Please note that FASTQ file names in the OTU workflow can't contain hyphens. Replace any hyphens with underscores. You can do this with the 
+tool <a href="https://chipster.2.rahtiapp.fi/manual/hyphen-replace.html">Utilities / Replace hyphens in FASTQ file names with underscores</a>.
+Sample identifiers in the file names (e.g. sample1, sample2, sample3 above) should not contain any hyphens or underscores.
+</p>
+
 <p>
 This tool is based on the <a href="http://www.mothur.org/wiki/Make.contigs">make.contigs</a> and 
 <a href="http://www.mothur.org/wiki/Make.file">make.file</a> commands of the Mothur package.
