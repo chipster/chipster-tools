@@ -36,24 +36,23 @@
         <!--This can be done in later steps which is with OTU clustering recommendable. -->
         <br>
         <br>
+        Please note that FASTQ file names in the OTU workflow can't contain hyphens. Replace any hyphens with underscores. You can do this with the 
+        tool <a href="https://chipster.2.rahtiapp.fi/manual/hyphen-replace.html">Utilities / Replace hyphens in FASTQ file names with underscores</a>.
+        Sample identifiers in the file names (e.g. sample1, sample2, sample3) should not contain any hyphens or underscores.
+        <br>
+        <br>
         If the sequencing construct is shorter than the read length, the alignment is staggered with unaligned
         segments at the end of the read. The fastq_mergepairs command discards any "overhangs"
-        at the ends which do not align to the other read.
-        <br>
-
-        You can find more information on the merging process in the USEARCH manual <a
-            href="https://drive5.com/usearch/manual/merge_pair.html">Merging of paired reads</a>.
+        at the ends which do not align to the other read. You can find more information on the merging process in the USEARCH manual <a 
+        href="https://drive5.com/usearch/manual/merge_pair.html">Merging of paired reads</a>.
         <br>
         <br>
         VSEARCH calculates posterior quality scores (Qs) for the overlap region. If the base calls match, the posterior
         Qs will increase.
         If there is a mismatch, the posterior Qs will usually decrease. If one of the reads has a low enough Qs (under
         2), the base call can be treated as wrong. So the posterior Qs is not just the sum/difference from the base
-        calls. <br>
-        For more information about equations for calculating posterior quality score information by VSEARCH, you can
-        check this article by Robert C. Edgar and Henrik Flyvbjerg <a
-            href="https://academic.oup.com/bioinformatics/article/31/21/3476/194979#btv401-M8">Error filtering, pair
-            assembly and error correction for next-generation sequencing reads</a>.
+        calls. For more information about equations for calculating posterior quality score information by VSEARCH, you can
+        check this article by Robert C. Edgar and Henrik Flyvbjerg <a href="https://academic.oup.com/bioinformatics/article/31/21/3476/194979#btv401-M8">Error filtering, pair assembly and error correction for next-generation sequencing reads</a>.
         <br>
         <br>
         After merging paired reads to contigs with VSEARCH, you can visualize the base quality using the tool "Read
