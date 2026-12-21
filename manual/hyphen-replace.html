@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="en">
+
+<head>
+    <title></title>
+</head>
+
+<body>
+
+    <h2>Replace hyphens in FASTQ file names with underscores</h2>
+
+    <h3>Description</h3>
+
+    <p>
+        Given a tar package of FASTQ files, this tool replaces any hyphens in the FASTQ file names with underscores. File names that 
+        contain no hyphens are left unmodified. The tool is meant to make file names suitable for the OTU and ASV workflows.
+        Use cases:
+        <ul>
+            <li>OTU workflow (Microbial amplicon preprocessing for OTU), where several mothur-based tools do not work if the FASTQ file names contain hyphens. If hyphen is used to 
+                separate different parts of the file name, use this tool to convert the hyphens into underscores.
+            </li>
+            <li>ASV workflow (Microbial amplicon data preprocessing for ASV), where sample names are detected as the part of the file name before the first underscore. If hyphens are used to 
+                separate different parts of the file name, sample names are not assigned correctly. Use this tool to replace the hyphens with underscores.
+            </li>
+        </ul>
+    </p>
+
+    <h3>Parameters</h3>
+    <p>
+    none 
+    </p>
+
+    <h3>Output</h3>
+    </p>
+    The analysis output consists of the following files:
+    <ul>
+        <li>renamed.fastqs.tar: A Tar package containing all the renamed FASTQ files and original FASTQ files that contained no hyphens and required no renaming. </li>
+        <li>samples.fastqs.txt: List of the file names in the output tar package.</li>
+    </ul>
+    </p>
+
+</body>
