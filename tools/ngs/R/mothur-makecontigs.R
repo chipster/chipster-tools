@@ -78,15 +78,34 @@ for (i in 1:length(file.list)) {
 
 # Use input_list if provided. Else use Mothur make.file tool to generate the input list
 if (fileOk("input_list")) {
-    system("mv input_list fastq.files")
+    # The first column is the sample name, the others are FASTQ file names. The FASTQ files were
+    # gzipped above, so add .gz to the file names in the list that lack it.
+    # Columns can be separated by tabs or spaces. trimws also removes the \r of Windows line endings
+    list.lines <- readLines("input_list", warn = FALSE)
+    list.lines <- trimws(list.lines[grepl("\\S", list.lines)])
+    list.fields <- lapply(strsplit(list.lines, "[ \t]+"), function(fields) {
+        files <- fields[-1]
+        fields[-1] <- ifelse(grepl("\\.gz$", files), files, paste0(files, ".gz"))
+        fields
+    })
+    # Stop with a clear message if the list names FASTQ files that aren't in the tar package
+    file.names <- unlist(lapply(list.fields, function(fields) fields[-1]))
+    missing <- file.names[!file.exists(file.names)]
+    if (length(missing) > 0) {
+        stop(paste(
+            "CHIPSTER-NOTE: The list contains FASTQ files that are not in the tar package:",
+            paste(missing, collapse = ", ")
+        ))
+    }
+    writeLines(vapply(list.fields, paste, character(1), collapse = "\t"), "fastq.files")
 } else {
     write("make.file(inputdir=., type=gz, prefix=fastq)", "makefile.mth", append = FALSE)
     command <- paste(binary, "makefile.mth")
     system(command)
     system("cat *.logfile > log.tmp")
-    # Remove full paths from the Mothur-generated input list to make it more readable
-    system("for line in $( cat fastq.files ); do echo `basename $line`; done | paste - - - > samples.fastqs.txt")
 }
+# Remove full paths from the input list to make it more readable
+system("for line in $( cat fastq.files ); do echo `basename $line`; done | paste - - - > samples.fastqs.txt")
 
 # Run Mothur make.contigs
 makecontigs.options <- paste("make.contigs(file=fastq.files")
