@@ -39,6 +39,13 @@ if (any(grepl("/", file.list))) {
     ))
 }
 
+# Check that there are no hyphens in the file names
+if (any(grepl("-", file.list, fixed = TRUE))) {
+    stop(paste(
+        "CHIPSTER-NOTE: File names can't contain - in the OTU workflow. Please rename these files:",
+        paste(file.list[grepl("-", file.list, fixed = TRUE)], collapse = ", ")
+    ))
+}
 
 # Input is a tar file: make input and output folder and create file samples.fastq.txt
 system("mkdir input_folder")
@@ -90,10 +97,12 @@ if (fileOk("input_list.txt")) {
     txt_filenames <- list.files("input_folder") # names without the folder name
 }
 
-# check if the lenght of files in the input_folder is even (all the fastq files have a pair), else error
+# check if the length of files in the input_folder is even (all the fastq files have a pair), else error
 number <- length(filenames) %% 2
 if (number != 0) {
-    stop(paste("CHIPSTER-NOTE: ", "It seems that some of your fastq files doesn`t have a pair"))
+    stop(
+        "CHIPSTER-NOTE: Some of your FASTQ files don't have a pair. Each sample needs a forward (R1) and a reverse (R2) file."
+    )
 }
 
 # put the forward files to fnFs, assume that forward reads have the same name but different tag than reverse reads

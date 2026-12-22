@@ -39,7 +39,7 @@ file.list <- scan("tar.contents", what = "", sep = "\n")
 if (length(file.list) == 0) {
     stop(paste("CHIPSTER-NOTE: ", "It seems your input file is not a valid Tar package. Please check your input file."))
 }
-# Check if tar packa contains folders
+# Check if tar package contains folders
 if (grepl("/", file.list[1])) {
     stop(paste(
         "CHIPSTER-NOTE: ",
@@ -89,10 +89,12 @@ if (paired == "paired") {
         txt_filenames <- list.files("input_folder")
     }
 
-    # check if the lenght of files in the input_folder is even, else error
+    # check if the length of files in the input_folder is even, else error
     number <- length(filenames) %% 2
     if (number != 0) {
-        stop(paste("CHIPSTER-NOTE: ", "It seems that some of your fastq files doesn`t have a pair"))
+        stop(
+            "CHIPSTER-NOTE: Some of your FASTQ files don't have a pair. Each sample needs a forward (R1) and a reverse (R2) file."
+        )
     }
 
     # put the forward files to fnFs, assume that forward reads have the same name but different tag than reverse reads
@@ -106,6 +108,21 @@ if (paired == "paired") {
     # take out the sample names splitting with _ if no input_file
     if (!fileOk("input_list.txt")) {
         sample.names <- sapply(strsplit(basename(fnFs), "_"), `[`, 1)
+
+        if (anyDuplicated(sample.names)) {
+            stop(paste(
+                "CHIPSTER-NOTE: The sample names taken from the FASTQ file names (the part before the first underscore) are not unique:",
+                paste(unique(sample.names[duplicated(sample.names)]), collapse = ", "),
+                ". Please check that the FASTQ file names start with a unique sample identifier followed by an underscore, or give a list of FASTQ files by sample."
+            ))
+        }
+        if (any(!grepl("_", basename(fnFs), fixed = TRUE))) {
+            stop(paste(
+                "CHIPSTER-NOTE: Some of the file names do not contain any underscores, and sample identifiers have not been detected correctly:",
+                paste(basename(fnFs)[!grepl("_", basename(fnFs), fixed = TRUE)], collapse = ", "),
+                ". Please check that the FASTQ file names start with a unique sample identifier followed by an underscore, or give a list of FASTQ files by sample."
+            ))
+        }
     }
 
     # put the reverse and forward reads to own folders  problem with pattern
@@ -120,10 +137,10 @@ if (paired == "paired") {
 
     # if maxeer or maxeef not selected
     if (is.na(maxeef)) {
-        maxeef <- "inf"
+        maxeef <- Inf
     }
     if (is.na(maxeer)) {
-        maxeer <- "inf"
+        maxeer <- Inf
     }
     # run filterAndTrim
     out <- filterAndTrim(
@@ -132,6 +149,7 @@ if (paired == "paired") {
         fnRs,
         filtRs,
         truncLen = c(truncf, truncr),
+        trimLeft = triml,
         maxN = maxns,
         maxEE = c(maxeef, maxeer),
         truncQ = truncq,
@@ -198,11 +216,26 @@ if (paired == "paired") {
         filenames <- sort(filenames)
         txt_filenames <- list.files("input_folder")
         sample.names <- sapply(strsplit(basename(filenames), "_"), `[`, 1)
+
+        if (anyDuplicated(sample.names)) {
+            stop(paste(
+                "CHIPSTER-NOTE: The sample names taken from the FASTQ file names (the part before the first underscore) are not unique:",
+                paste(unique(sample.names[duplicated(sample.names)]), collapse = ", "),
+                ". Please check that the FASTQ file names start with a unique sample identifier followed by an underscore, or give a list of FASTQ files by sample."
+            ))
+        }
+        if (any(!grepl("_", basename(filenames), fixed = TRUE))) {
+            stop(paste(
+                "CHIPSTER-NOTE: Some of the file names do not contain any underscores, and sample identifiers have not been detected correctly:",
+                paste(basename(filenames)[!grepl("_", basename(filenames), fixed = TRUE)], collapse = ", "),
+                ". Please check that the FASTQ file names start with a unique sample identifier followed by an underscore, or give a list of FASTQ files by sample."
+            ))
+        }
     }
     filtreads <- file.path("output_folder", paste0(sample.names, "_filt.fastq.gz"))
     # if maxeer or maxeef not selected
     if (is.na(maxeef)) {
-        maxeef <- "inf"
+        maxeef <- Inf
     }
 
     # run filterAndTrim
@@ -210,6 +243,7 @@ if (paired == "paired") {
         filenames,
         filtreads,
         truncLen = truncf,
+        trimLeft = triml,
         maxN = maxns,
         maxEE = maxeef,
         truncQ = truncq,

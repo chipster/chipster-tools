@@ -1,4 +1,4 @@
-# TOOL spatial-transcriptomics-seurat-find-markers-HD-v5.R: "Seurat v5 -Find marker genes for all clusters" (Given a Seurat object of Visium HD data with cluster information, this tool identifies marker genes for all clusters. It compares each cluster to all the other spots. The top 5 marker genes for each cluster are visualized as a heatmap.)
+# TOOL spatial-transcriptomics-seurat-find-markers-HD-v5.R: "Seurat v5 -Find marker genes for all clusters" (Given a Seurat object of Visium HD data with cluster information, this tool identifies marker genes for all clusters. It compares each cluster to all the other bins. To keep the run time reasonable, at most 1000 randomly chosen bins of each cluster are used. The top 5 marker genes for each cluster are visualized as a heatmap.)
 # INPUT seurat_obj_clustering.Robj: "Seurat object" TYPE GENERIC
 # OUTPUT OPTIONAL markers_Spatial.008um.pdf
 # OUTPUT OPTIONAL markers_Spatial.016um.pdf
@@ -39,8 +39,23 @@ assay <- as.character(assay)
 reduction <- tolower(as.character(reduction))
 test.use <- as.character(test.use)
 only.pos <- as.logical(only.pos)
+banksy <- as.logical(banksy)
 
 load("seurat_obj_clustering.Robj")
+
+# Check that the chosen assay is in the input
+if (!(assay %in% Assays(seurat_obj))) {
+    stop(paste0(
+        "CHIPSTER-NOTE: Your data has no ",
+        assay,
+        " bins. It has: ",
+        paste(grep("^Spatial\\.", Assays(seurat_obj), value = TRUE), collapse = ", "),
+        ". Choose that in the Assay parameter."
+    ))
+}
+if (banksy && !("banksy_cluster" %in% colnames(seurat_obj@meta.data))) {
+    stop("CHIPSTER-NOTE: Your data has no BANKSY clusters. Run the BANKSY tool first, or choose Seurat clusters.")
+}
 
 #print(Reductions(seurat_obj))
 
@@ -52,9 +67,8 @@ load("seurat_obj_clustering.Robj")
 # Tämä pitäisi saada toimimaan sitten. joskus oli "banksy.pca" reductioni.
 
 if (banksy) {
-    assay <- "Spatial.008um"
     cluster_col <- "banksy_cluster"
-    reduction <- "BANKSY" # check with Reductions(seurat_obj)
+    reduction <- "BANKSY" # check with Reductions(seurat_obj)}
 } else if (assay == "Spatial.008um") {
     cluster_col <- "seurat_cluster.projected"
     reduction <- paste0("full.", reduction, ".sketch")
@@ -137,9 +151,6 @@ dev.off()
 # print(p)
 
 # dev.off()
-
-save(markers, file = paste0("markers_", assay, ".tsv"))
-
 
 # For the tsv file, we want to filter the results table with the p_val_adj parameter
 markers <- markers[markers$p_val_adj < p_val_adj, ]

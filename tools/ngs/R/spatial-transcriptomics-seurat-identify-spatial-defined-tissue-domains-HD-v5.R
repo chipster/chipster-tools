@@ -50,6 +50,17 @@ library("magick")
 
 load("seurat_obj_clustering.Robj")
 
+# Check that the chosen assay is in the input
+if (!(assay %in% Assays(seurat_obj))) {
+    stop(paste0(
+        "CHIPSTER-NOTE: Your data has no ",
+        assay,
+        " bins. It has: ",
+        paste(grep("^Spatial\\.", Assays(seurat_obj), value = TRUE), collapse = ", "),
+        ". Choose that in the Assay parameter."
+    ))
+}
+
 # This might become a problem later
 # fixes as.graph error
 # for (g in Graphs(seurat_obj)) {
@@ -140,44 +151,13 @@ if (lazy) {
         # Put plots into a list
         plots <- list(p0, p1)
 
-        # Loop over the plots and save each as a separate PNG
-        for (j in seq_along(plots)) {
-            filename <- file.path(
-                output_dir,
-                paste0(just.bin, "_plot_", j, ".png")
-            )
-
-            agg_png(
-                filename = filename,
-                width = 10,
-                height = 10,
-                res = 300,
-                bitsize = 16,
-                units = "in"
-            )
-
-            print(plots[[j]])
-
-            dev.off()
-        }
+        save(seurat_obj, file = paste0("seurat_obj_banksy_", assay, ".Robj"))
     }
-
-    png_files <- list.files(
-        output_dir,
-        pattern = "\\.png$",
-        full.names = TRUE
-    )
-
-    # Sort them so the PDF follows assay -> plot order
-    png_files <- sort(png_files)
-
-    # Read all PNGs
-    images <- image_read(png_files)
-
-    image_write(images, format = "pdf", path = "BANKSY_plots.pdf")
-
-    save(seurat_obj, file = paste0("seurat_obj_banksy_", assay, ".Robj"))
 }
+
+source(file.path(chipster.common.lib.path, "image-save.R"))
+
+save_plots_as_pdf(plots, pdf_file = "BANKSY_plots.pdf", png_dir = "/Banksy_plots")
 
 # else {
 

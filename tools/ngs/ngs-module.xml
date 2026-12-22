@@ -73,6 +73,7 @@
 		<tool>samtools-index-fasta.R</tool>
 		<tool>fastx-renamer.R</tool>
 		<tool>fastx-collapser.R</tool>
+		<tool>hyphen-replace.R</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortBed.java</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortGtf.java</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortTsv.java</tool>
@@ -332,7 +333,9 @@
 		<tool>spatial-transcriptomics-seurat-find-markers-HD-v5.R</tool>
 		<tool>spatial-transcriptomics-seurat-diffexp-chosen-clusters-HD-v5.R</tool>
 		<tool>spatial-transcriptomics-seurat-subset-regions-HD-v5.R</tool>
-		<!--<tool>spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R</tool>-->
+		<tool>spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R</tool>
+		<tool>spatial-transcriptomics-seurat-rename-clusters-HD.R</tool>
+		<tool>spatial-transcriptomics-seurat-visualize-celltypes-in-renamed-clusters-HD.R</tool>
 		<tool>spatial-transcriptomics-seurat-clustering-plots-v5-HD.R</tool>
 		<tool>single-cell-extract-information-v5.R</tool>
 	</category>
@@ -378,6 +381,7 @@
 		<tool>dada2-sqtab-chimera.R</tool>
 		<tool>dada2-sqtab-merge.R</tool>
 		<tool>dada2-assign-taxonomy.R</tool>
+		<tool>dada2-assign-taxonomy-silva144.R</tool>
 		<tool>dada-make-phyloseq-object.R</tool>
 		<tool>dada-merge-phenodata-phyloseq.R</tool>
 	</category>

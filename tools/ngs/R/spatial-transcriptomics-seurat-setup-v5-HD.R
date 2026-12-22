@@ -135,9 +135,7 @@ assay_names <- Assays(seurat_obj) # [1] "Spatial.008um" "Spatial.016um"
 
 # Plot png and turn them into a pdf at the end.
 
-output_dir <- paste0(getwd(), "/QC_plots")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
-
+plots <- list()
 
 for (i in seq_along(assay_names)) {
     assay_bin <- assay_names[i]
@@ -196,43 +194,14 @@ for (i in seq_along(assay_names)) {
         NoLegend()
 
     # Put plots into a list
-    plots <- list(plot1, plot2, plot3)
-
-    # Loop over the plots and save each as a separate PNG
-    for (j in seq_along(plots)) {
-        filename <- file.path(
-            output_dir,
-            paste0(just.bin, "_plot_", j, ".png")
-        )
-
-        agg_png(
-            filename = filename,
-            width = 10,
-            height = 10,
-            res = 300,
-            bitsize = 16,
-            units = "in"
-        )
-
-        print(plots[[j]])
-
-        dev.off()
-    }
+    plots[[paste0(just.bin, "_violin")]] <- plot1
+    plots[[paste0(just.bin, "_spatial")]] <- plot2
+    plots[[paste0(just.bin, "_top_genes")]] <- plot3
 }
 
-png_files <- list.files(
-    output_dir,
-    pattern = "\\.png$",
-    full.names = TRUE
-)
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-# Sort them so the PDF follows assay -> plot order
-png_files <- sort(png_files)
-
-# Read all PNGs
-images <- image_read(png_files)
-
-image_write(images, format = "pdf", path = "QC_plots.pdf")
+save_plots_as_pdf(plots, pdf_file = "QC_plots.pdf", png_dir = "/QC_plots")
 
 # Save the Robj for the next tool
 save(seurat_obj, file = "seurat_spatial_setup.Robj")

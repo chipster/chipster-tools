@@ -35,7 +35,11 @@ source(file.path(chipster.common.lib.path, "tool-utils.R"))
 #print(package.version("Seurat"))
 #documentVersion("Seurat", package.version("Seurat"))
 
-assay_names <- Assays(seurat_obj) # e.g. "Spatial.008um" "Spatial.016um"
+#assay_names <- Assays(seurat_obj) # e.g. "Spatial.008um" "Spatial.016um"
+
+# Only actual Spatial assays (no sketch if someone wants to recluster)
+
+assay_names <- grep("^Spatial\\.", Assays(seurat_obj), value = TRUE)
 
 # pdf(file = "clustering_plots.pdf", width = 9, height = 12)
 
@@ -232,6 +236,9 @@ for (i in seq_along(assay_names)) {
         #   cluster labels  -> seurat_obj$seurat_cluster.projected  (all bins)
         #   full PCA        -> seurat_obj[["full.pca.sketch"]]
         #   full UMAP       -> seurat_obj[["full.umap.sketch"]]
+        # If these exist, NULL them
+        seurat_obj[["full.pca.sketch"]] <- NULL
+        seurat_obj[["full.umap.sketch"]] <- NULL
         seurat_obj <- ProjectData(
             object = seurat_obj,
             assay = assay_bin,
@@ -332,32 +339,44 @@ for (i in seq_along(assay_names)) {
 }
 
 # Loop over the plots and save each as a separate PNG
-for (nm in names(plots)) {
-    agg_png(
-        filename = file.path(output_dir, paste0(nm, ".png")),
-        width = 10,
-        height = 10,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[nm]])
-    dev.off()
+# for (nm in names(plots)) {
+#     agg_png(
+#         filename = file.path(output_dir, paste0(nm, ".png")),
+#         width = 10,
+#         height = 10,
+#         res = 300,
+#         bitsize = 16,
+#         units = "in"
+#     )
+#     print(plots[[nm]])
+#     dev.off()
+# }
+
+# png_files <- list.files(
+#     output_dir,
+#     pattern = "\\.png$",
+#     full.names = TRUE
+# )
+
+# # Sort them so the PDF follows assay -> plot order
+# png_files <- sort(png_files)
+
+# # Read all PNGs
+# images <- image_read(png_files)
+
+# image_write(images, format = "pdf", path = "clustering_plots.pdf")
+
+source(file.path(chipster.common.lib.path, "image-save.R"))
+
+save_plots_as_pdf(plots, pdf_file = "clustering_plots.pdf", png_dir = "/Clustering_plots")
+
+
+# Make this the default since this is the recommended assay for this type of analysis by Seurat
+
+if ("Spatial.008um" %in% assay_names) {
+    DefaultAssay(seurat_obj) <- "Spatial.008um"
 }
 
-png_files <- list.files(
-    output_dir,
-    pattern = "\\.png$",
-    full.names = TRUE
-)
-
-# Sort them so the PDF follows assay -> plot order
-png_files <- sort(png_files)
-
-# Read all PNGs
-images <- image_read(png_files)
-
-image_write(images, format = "pdf", path = "clustering_plots.pdf")
 
 save(seurat_obj, file = "seurat_obj_clustering.Robj")
 
