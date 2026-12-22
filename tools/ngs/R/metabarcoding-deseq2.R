@@ -62,24 +62,27 @@ sigtab_tidy <- sigtab[, c(
 )]
 
 # Differential abundance plot
-sigtab_plot <- subset(
-    sigtab,
-    !is.na(sigtab[, yaxtax]) & sigtab[, yaxtax] != "NA"
-) # Filter out NA OTUs at lower taxonomic level
+# Filter out NA OTUs at lower taxonomic level
+# Removed because the unclassified OTUs/ASVs should still be there. Also the removal doesn't work like this.
+#sigtab_plot <- subset(
+#    sigtab,
+#    yaxtax != "NA",
+#    !is.na(yaxtax)
+#)
 # Higher-level taxonomic groupings
-x <- tapply(sigtab_plot$log2FoldChange, sigtab_plot[, legtax], function(x) max(x))
+x <- tapply(sigtab$log2FoldChange, sigtab[, legtax], function(x) max(x))
 x <- sort(x, TRUE)
-sigtab_plot[, legtax] <- factor(as.character(sigtab_plot[, legtax]), levels = names(x))
+sigtab[, legtax] <- factor(as.character(sigtab[, legtax]), levels = names(x))
 # Lower-level taxonomic groupings
-x <- tapply(sigtab_plot$log2FoldChange, sigtab_plot[, yaxtax], function(x) max(x))
+x <- tapply(sigtab$log2FoldChange, sigtab[, yaxtax], function(x) max(x))
 x <- sort(x, TRUE)
-sigtab_plot[, yaxtax] <- factor(as.character(sigtab_plot[, yaxtax]), levels = names(x))
+sigtab[, yaxtax] <- factor(as.character(sigtab[, yaxtax]), levels = names(x))
 
 # Open report PDF
 pdf("deseq2_otuplot.pdf", width = 7, height = 5)
 
 ggplot(
-    sigtab_plot,
+    sigtab,
     aes(
         y = get(yaxtax),
         x = log2FoldChange,
