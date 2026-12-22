@@ -15,7 +15,6 @@
 # ES 9.7.2021 alpha diversity estimates for rarefied data
 # ES 9.8.2021 calculate means, standard deviation, standard error, wilcox rank sum test
 # ES 31.10.2022 added alpha diversity plot / visualization
-# PARAMETER OPTIONAL type: "Are the data raw (untrimmed) or rarefied to even depth?" TYPE [raw, rarefied] DEFAULT raw (Type of data to be analyzed \(raw vs rarefied; by default, assumes raw data.\))
 
 # Load libraries
 library(microbiome)
