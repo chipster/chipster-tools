@@ -7,7 +7,7 @@
 # PARAMETER OPTIONAL group_column: "Phenodata variable for showing grouping" TYPE METACOLUMN_SEL DEFAULT empty (Phenodata variable describing groping which is added to alpha diversity table for improved readability and for calculating means within groups.)
 # PARAMETER OPTIONAL group1: "Group 1 for Wilcoxon rank sum test  (if >2 groups overall)" TYPE STRING DEFAULT empty (First sample group name (one of the sample groups under the phenodata variable used for grouping\) for Wilcoxon rank sum test  )
 # PARAMETER OPTIONAL group2: "Group 2 for Wilcoxon rank sum test  (if >2 groups overall)" TYPE STRING DEFAULT empty (Second sample group name (one of the sample groups under the phenodata variable used for grouping\) for Wilcoxon rank sum test  )
-# PARAMETER OPTIONAL wilcoxon: "Show Wilcoxon test results in plots " TYPE [no, yes] DEFAULT no (Should the significance levels and brackets for Wilcoxon rank sum test be shown in the boxplot of alpha diversity estimates?)
+# PARAMETER OPTIONAL wilcoxon: "Show Wilcoxon test results in plots" TYPE [no, yes] DEFAULT no (Should the significance levels and brackets for Wilcoxon rank sum test be shown in the boxplot of alpha diversity estimates?)
 # RUNTIME R-4.4.3-phyloseq
 # TOOLS_BIN ""
 
@@ -225,18 +225,15 @@ if ((group_column != "empty")) {
     groups <- levels(factor(group))
     Pielou <- richness[, "pielou"]
     # if more than 2 groups need to specify group1 and group2
-    print(test1)
-    print(test2)
     if (length(groups) > 2 && test1 == TRUE && test2 == TRUE) {
         groups <- c(group1, group2)
-        print("jee")
     }
 
     # plot_richness(ps, color=group_column, measures=c("Observed","Chao1","Shannon")) + geom_point(size=5,alpha=0.7)
     # ggplot(richness, aes(group,Pielou, colour=group)) + geom_point(size=5,alpha=0.7) + labs(title="Pielou's evenness"))
     # dev.off()
     # if 2 groups or more and group1 and group2 specified, then calculate wilcox test #c("****", "***", "**", "*", "ns"))
-    if (length(groups) == 2 & wilcoxon == "yes") {
+    if (length(groups) == 2 && wilcoxon == "yes") {
         symnum_args <- list(
             cutpoints = c(0, 0.0001, 0.001, 0.01, 0.05, 1),
             symbols = c("p<0.0001  ****", "p<0.001  ***", "p<0.01  **", "p<0.05  *", "p>0.05  ns")
