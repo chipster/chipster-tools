@@ -3,7 +3,7 @@
 # OUTPUT deseq2_otuplot.pdf: deseq2_otuplot.pdf
 # OUTPUT deseq2_otutable.tsv: deseq2_otutable.tsv
 # PARAMETER howmany: "No. of sample groups under the phenodata variable" TYPE [two: "2", abovetwo: ">2"] DEFAULT two (How many sample groups are there under the phenodata variable used for the analysis?)
-# PARAMETER yaxtax: "Lower-level taxonomic grouping for differential abundance plot" TYPE [Class: "Class", Order: "Order", Family: "Family", Genus: "Genus"] DEFAULT Class (Lower-level taxonomic classification used for differential abundance plotting\; default is class. The level selected here should be lower than that selected under the \"Higher-level taxonomic grouping...\" menu. Note: OTUs classified as NA at this level are filtered out to enable clearer plots.)
+# PARAMETER yaxtax: "Lower-level taxonomic grouping for differential abundance plot" TYPE [Class: "Class", Order: "Order", Family: "Family", Genus: "Genus"] DEFAULT Class (Lower-level taxonomic classification used for differential abundance plotting\; default is class. The level selected here should be lower than that selected under the \"Higher-level taxonomic grouping...\" menu.)
 # PARAMETER legtax: "Higher-level taxonomic grouping for differential abundance plot" TYPE [Phylum: "Phylum", Class: "Class", Order: "Order", Family: "Family"] DEFAULT Phylum (Higher-level taxonomic classification used for differential abundance plotting; default is phylum. The level chosen here should be higher than that selected under the \"Lower-level taxonomic grouping...\" menu.)
 # PARAMETER OPTIONAL group1: "Group 1 for DESeq2 contrasts (if >2 groups overall)" TYPE STRING DEFAULT empty (First sample group name (one of the sample groups under the phenodata variable used for the analysis\))
 # PARAMETER OPTIONAL group2: "Group 2 for DESeq2 contrasts (if >2 groups overall)" TYPE STRING DEFAULT empty (Second sample group name (one of the sample groups under the phenodata variable used for the analysis\))
@@ -62,25 +62,27 @@ sigtab_tidy <- sigtab[, c(
 )]
 
 # Differential abundance plot
-sigtab_plot <- subset(
-    sigtab,
-    yaxtax != "NA",
-    !is.na(yaxtax)
-) # Filter out NA OTUs at lower taxonomic level
+# Filter out NA OTUs at lower taxonomic level
+# Removed because the unclassified OTUs/ASVs should still be there. Also the removal doesn't work like this.
+#sigtab_plot <- subset(
+#    sigtab,
+#    yaxtax != "NA",
+#    !is.na(yaxtax)
+#)
 # Higher-level taxonomic groupings
-x <- tapply(sigtab_plot$log2FoldChange, sigtab_plot[, legtax], function(x) max(x))
+x <- tapply(sigtab$log2FoldChange, sigtab[, legtax], function(x) max(x))
 x <- sort(x, TRUE)
-sigtab_plot[, legtax] <- factor(as.character(sigtab_plot[, legtax]), levels = names(x))
+sigtab[, legtax] <- factor(as.character(sigtab[, legtax]), levels = names(x))
 # Lower-level taxonomic groupings
-x <- tapply(sigtab_plot$log2FoldChange, sigtab_plot[, yaxtax], function(x) max(x))
+x <- tapply(sigtab$log2FoldChange, sigtab[, yaxtax], function(x) max(x))
 x <- sort(x, TRUE)
-sigtab_plot[, yaxtax] <- factor(as.character(sigtab_plot[, yaxtax]), levels = names(x))
+sigtab[, yaxtax] <- factor(as.character(sigtab[, yaxtax]), levels = names(x))
 
 # Open report PDF
 pdf("deseq2_otuplot.pdf", width = 7, height = 5)
 
 ggplot(
-    sigtab_plot,
+    sigtab,
     aes(
         y = get(yaxtax),
         x = log2FoldChange,
