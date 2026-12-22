@@ -7,6 +7,7 @@
 # PARAMETER OPTIONAL group_column: "Phenodata variable for showing grouping" TYPE METACOLUMN_SEL DEFAULT empty (Phenodata variable describing groping which is added to alpha diversity table for improved readability and for calculating means within groups.)
 # PARAMETER OPTIONAL group1: "Group 1 for Wilcoxon rank sum test  (if >2 groups overall)" TYPE STRING DEFAULT empty (First sample group name (one of the sample groups under the phenodata variable used for grouping\) for Wilcoxon rank sum test  )
 # PARAMETER OPTIONAL group2: "Group 2 for Wilcoxon rank sum test  (if >2 groups overall)" TYPE STRING DEFAULT empty (Second sample group name (one of the sample groups under the phenodata variable used for grouping\) for Wilcoxon rank sum test  )
+# PARAMETER OPTIONAL wilcoxon: "Show Wilcoxon test results in plots" TYPE [no, yes] DEFAULT no (Should the significance levels and brackets for Wilcoxon rank sum test be shown in the boxplot of alpha diversity estimates?)
 # RUNTIME R-4.4.3-phyloseq
 # TOOLS_BIN ""
 
@@ -14,7 +15,6 @@
 # ES 9.7.2021 alpha diversity estimates for rarefied data
 # ES 9.8.2021 calculate means, standard deviation, standard error, wilcox rank sum test
 # ES 31.10.2022 added alpha diversity plot / visualization
-# PARAMETER OPTIONAL type: "Are the data raw (untrimmed) or rarefied to even depth?" TYPE [raw, rarefied] DEFAULT raw (Type of data to be analyzed \(raw vs rarefied; by default, assumes raw data.\))
 
 # Load libraries
 library(microbiome)
@@ -174,7 +174,7 @@ if (group_column != "empty") {
     if (length(groupnames) < 2) {
         cat("### You have only one group. You need at least 2 groups for Wilcoxon rank sum test ###")
     } else if (length(groupnames) == 2) {
-        names <- levels(groupnames)
+        names <- as.character(groupnames)
         cat("### Wilcoxon rank sum test between groups:", names[1], names[2], "###", sep = " ")
         cat("\n\n")
 
@@ -221,21 +221,18 @@ sink()
 ##### plot alpha diversity estimates
 if ((group_column != "empty")) {
     group <- richness[, group_column]
-    groups <- levels(group)
+    groups <- levels(factor(group))
     Pielou <- richness[, "pielou"]
     # if more than 2 groups need to specify group1 and group2
-    print(test1)
-    print(test2)
     if (length(groups) > 2 && test1 == TRUE && test2 == TRUE) {
         groups <- c(group1, group2)
-        print("jee")
     }
 
     # plot_richness(ps, color=group_column, measures=c("Observed","Chao1","Shannon")) + geom_point(size=5,alpha=0.7)
     # ggplot(richness, aes(group,Pielou, colour=group)) + geom_point(size=5,alpha=0.7) + labs(title="Pielou's evenness"))
     # dev.off()
     # if 2 groups or more and group1 and group2 specified, then calculate wilcox test #c("****", "***", "**", "*", "ns"))
-    if (length(groups) == 2) {
+    if (length(groups) == 2 && wilcoxon == "yes") {
         symnum_args <- list(
             cutpoints = c(0, 0.0001, 0.001, 0.01, 0.05, 1),
             symbols = c("p<0.0001  ****", "p<0.001  ***", "p<0.01  **", "p<0.05  *", "p>0.05  ns")
@@ -265,7 +262,6 @@ if ((group_column != "empty")) {
                 label = "p.signif",
                 symnum.args = symnum_args
             )
-        # sample names + geom_text_repel(aes(label = rownames(richness)))
     } else {
         plot1 <- plot_richness(
             ps,
@@ -287,18 +283,3 @@ if ((group_column != "empty")) {
     print(plot2)
     dev.off()
 }
-# }
-# commented out by ES
-# if (type == "rarefied"){
-# sink("ps_alphadiv.txt")
-#   cat("\n\n\n")
-#   cat("### Per-sample sequence no.s ###\n")
-#   cat("\n\n\n")
-#   print(seqno)
-#   cat("\n\n\n")
-#   cat("### Alpha diversity estimates (observed OTUs, Chao1, Shannon's index, Pielou's evenness) ###\n")
-#   cat("\n\n\n")
-#   cat("N/A (unavailable due to use of rarefied data)\n")
-#   cat("\n\n\n")
-# sink()
-# }
