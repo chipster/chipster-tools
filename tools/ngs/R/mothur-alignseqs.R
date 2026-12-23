@@ -9,7 +9,7 @@
 # PARAMETER OPTIONAL start: "Start" TYPE INTEGER (Start point of your region of interest)
 # PARAMETER OPTIONAL end: "End" TYPE INTEGER (End point of your region of interest)
 # RUNTIME R-4.4.3-mothur
-# SLOTS 1
+# SLOTS 2
 
 # EK 05.06.2013
 # ML 21.12.2016 update (new Silva version)
