@@ -9,7 +9,7 @@
 # PARAMETER OPTIONAL start: "Start" TYPE INTEGER (Start point of your region of interest)
 # PARAMETER OPTIONAL end: "End" TYPE INTEGER (End point of your region of interest)
 # RUNTIME R-4.4.3-mothur
-# SLOTS 2
+# SLOTS 1
 
 # EK 05.06.2013
 # ML 21.12.2016 update (new Silva version)
@@ -34,24 +34,11 @@ binary <- c(file.path("/opt/chipster/tools", "mothur", "mothur"))
 version <- system(paste(binary, "--version"), intern = TRUE)
 documentVersion("Mothur", version)
 
-
-# if (reference=="bacterial"){
-# new bacterial references:
-# 	data.path <- c(file.path(chipster.tools.path, "mothur-silva-reference", "silva.bacteria"))
-# 	template.path <- c(file.path(data.path, "silva.bacteria.fasta"))
-# }
-# if (reference=="full"){
-
-# new whole references:
-# data.path <- c(file.path(chipster.tools.path,"mothur-silva-reference", "mothur-silva-reference-whole"))
 data.path <- c(file.path(chipster.tools.path, "mothur-silva-reference", "v138.2"))
-# template.path <- c(file.path(data.path,"silva.nr_v132.align"))
 template.path <- c(file.path(data.path, "silva.nr_v138_2.align"))
-# }
 
 # create a symlink, because otherwise the modified reference will go to the reference folder
 system(paste("ln -s ", template.path, " template.fasta", sep = ""))
-
 
 # batch file 1 -pcr.seqs -only if user determined end or start
 
@@ -61,8 +48,7 @@ if (!is.na(start) | !is.na(end)) {
         if (file.exists("reference.fasta")) {
             pcrseqs.options <- paste(
                 pcrseqs.options,
-                "pcr.seqs(fasta=reference.fasta, processors=",
-                chipster.threads.max,
+                "pcr.seqs(fasta=reference.fasta",
                 ", keepdots=F",
                 sep = ""
             )
@@ -76,8 +62,7 @@ if (!is.na(start) | !is.na(end)) {
         # pcrseqs.options <- paste(pcrseqs.options, "pcr.seqs(fasta=", template.path, sep="")
         pcrseqs.options <- paste(
             pcrseqs.options,
-            "pcr.seqs(fasta=template.fasta, processors=",
-            chipster.threads.max,
+            "pcr.seqs(fasta=template.fasta",
             ", keepdots=F",
             sep = ""
         )
