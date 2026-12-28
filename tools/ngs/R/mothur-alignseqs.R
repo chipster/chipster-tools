@@ -74,7 +74,6 @@ if (!is.na(start) | !is.na(end)) {
     if (!is.na(end)) {
         pcrseqs.options <- paste(pcrseqs.options, ", end=", end, sep = "")
     }
-    
     pcrseqs.options <- paste(pcrseqs.options, ", processors=", chipster.threads.max, sep = "")
     pcrseqs.options <- paste(pcrseqs.options, ")", sep = "")
 
