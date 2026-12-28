@@ -31,7 +31,7 @@ file.list <- scan("tar.contents", what = "", sep = "\n")
 if (length(file.list) == 0) {
     stop(paste("CHIPSTER-NOTE: ", "It seems your input file is not a valid Tar package. Please check your input file."))
 }
-# Check if tar packa contains folders
+# Check if tar package contains folders
 if (any(grepl("/", file.list))) {
     stop(paste(
         "CHIPSTER-NOTE: ",
@@ -89,6 +89,13 @@ if (fileOk("input_list.txt")) {
     } else {
         # add the full name
         safe_name(c(sample.names, txt_filenames))
+        # the merged FASTQ files are named by the sample names, so they can't have hyphens either
+        if (any(grepl("-", sample.names, fixed = TRUE))) {
+            stop(paste(
+                "CHIPSTER-NOTE: Sample names can't contain - in the OTU workflow. Please rename these samples in the list file:",
+                paste(sample.names[grepl("-", sample.names, fixed = TRUE)], collapse = ", ")
+            ))
+        }
         filenames <- paste0("input_folder/", txt_filenames)
     }
 } else {
@@ -116,6 +123,25 @@ fnRs <- filenames[reverse]
 # take out the sample names splitting with _, if input
 if (!fileOk("input_list.txt")) {
     sample.names <- sapply(strsplit(basename(fnFs), "_"), `[`, 1)
+}
+# fastq-filter.R names its output files by the part of the sample name before the first "_" without the extension,
+# samples sharing it would overwrite each other
+output_names <- sapply(strsplit(sample.names, "_"), `[`, 1)
+output_names <- sapply(output_names, strip_name, USE.NAMES = FALSE)
+if (any(duplicated(output_names))) {
+    same_name <- output_names %in% output_names[duplicated(output_names)]
+    same_name_files <- basename(c(rbind(fnFs[same_name], fnRs[same_name])))
+    if (fileOk("input_list.txt")) {
+        advice <- "Please change the sample names in the list file so that this part is different for each sample."
+    } else {
+        advice <- "Please rename the files so that this part is different for each sample, or give a list of FASTQ files by sample."
+    }
+    stop(paste(
+        "CHIPSTER-NOTE: ",
+        "The output files are named by the part of the sample name before the first '_' or the file extension, and the samples of these files would get the same name:",
+        paste0(paste(same_name_files, collapse = ", "), "."),
+        advice
+    ))
 }
 
 x <- 1
