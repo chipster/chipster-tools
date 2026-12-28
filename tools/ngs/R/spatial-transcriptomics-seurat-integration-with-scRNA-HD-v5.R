@@ -1,10 +1,10 @@
-# TOOL spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R: "Seurat v5 HD -Integration with scRNA-seq data" (Predicts cell types for Visium HD bins with RCTD using an annotated scRNA-seq reference.)
-# INPUT seurat_obj_clustering.Robj: "Seurat object" TYPE GENERIC
-# INPUT scRNAseq_ref.Rds: "Seurat scRNA data" TYPE GENERIC
+# TOOL spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R: "Seurat v5 -Integrate with scRNA-seq data" (Predicts cell types for Visium HD bins with Robust Cell Type Decomposition, RCTD, using an annotated scRNA-seq reference.)
+# INPUT seurat_obj_clustering.Robj: "Visium HD Seurat object" TYPE GENERIC
+# INPUT scRNAseq_ref.Rds: "Reference scRNA-seq Seurat object" TYPE GENERIC
 # OUTPUT RCTD_cell_type_plots.pdf
 # OUTPUT OPTIONAL seurat_obj_integrated.Robj
 # PARAMETER known_types: "Cell types to highlight in the plots" TYPE UNCHECKED_STRING DEFAULT "L2-3 IT CTX, L4-5 IT CTX, L5 IT CTX, L5 PT CTX, L5-6 NP CTX, L6 CT CTX, L6 IT CTX, L6b CTX"
-# PARAMETER OPTIONAL celltype_colnames: "Column name of the cell type information in the scRNA-seq Seurat object" TYPE STRING DEFAULT "subclass_label" (Can be e.g. "celltypes", "cell_type", "subclass_label")
+# PARAMETER OPTIONAL celltype_colnames: "Column name of the cell type information in the reference scRNA-seq Seurat object" TYPE STRING DEFAULT "subclass_label" (Can be e.g. "celltypes", "cell_type", "subclass_label")
 # PARAMETER OPTIONAL dims.reduction: "Number of dimensions to use for PCA and UMAP" TYPE INTEGER FROM 1 TO 100 DEFAULT 30 ()
 # RUNTIME R-4.5.1-visium-hd
 # SLOTS 10
