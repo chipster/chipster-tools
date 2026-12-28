@@ -19,6 +19,7 @@
 # EK 22.8.2018 updated Silva to v132, added processors parameter to pcr.seqs and align.seqs
 # EK 19.4.2021 updated to Silva v138.1
 # ES 1.12.2022 Changed to use new mothur version 1.48
+# HJ 28.12.2026 Added removal of leading/trailing dots (keepdots = FALSE) in align.seqs (used in mothur SOP)
 
 # PARAMETER OPTIONAL keepdots: "Remove leading and trailing dots" TYPE [yes, no] DEFAULT yes (Remove leading and trailing dots.)
 # OUTPUT log.txt
@@ -75,7 +76,7 @@ if (!is.na(start) | !is.na(end)) {
         pcrseqs.options <- paste(pcrseqs.options, ", end=", end, sep = "")
     }
     # 	if (keepdots=="yes"){
-    # 		pcrseqs.options <- paste(pcrseqs.options, ", keepdots=F", sep="")
+    pcrseqs.options <- paste(pcrseqs.options, ", keepdots=F", sep = "")
     # 	}
     # 	if (keepdots=="no"){
     # 		pcrseqs.options <- paste(pcrseqs.options, ", keepdots=T", sep="")
@@ -137,7 +138,6 @@ alignseqs.options <- paste(
 )
 documentCommand(alignseqs.options)
 write(alignseqs.options, "batch.mth", append = FALSE)
-# write(paste("align.seqs(fasta=reads.fasta, template=", template.path, ")", sep=""), "batch.mth", append=F)
 
 # command
 command <- paste(binary, "batch.mth", ">> log.txt 2>&1")
