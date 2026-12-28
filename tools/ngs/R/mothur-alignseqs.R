@@ -19,6 +19,7 @@
 # EK 22.8.2018 updated Silva to v132, added processors parameter to pcr.seqs and align.seqs
 # EK 19.4.2021 updated to Silva v138.1
 # ES 1.12.2022 Changed to use new mothur version 1.48
+# HJ 28.12.2026 Added removal of leading/trailing dots (keepdots = FALSE) in align.seqs (used in mothur SOP)
 
 # PARAMETER OPTIONAL keepdots: "Remove leading and trailing dots" TYPE [yes, no] DEFAULT yes (Remove leading and trailing dots.)
 # OUTPUT log.txt
@@ -34,24 +35,11 @@ binary <- c(file.path("/opt/chipster/tools", "mothur", "mothur"))
 version <- system(paste(binary, "--version"), intern = TRUE)
 documentVersion("Mothur", version)
 
-
-# if (reference=="bacterial"){
-# new bacterial references:
-# 	data.path <- c(file.path(chipster.tools.path, "mothur-silva-reference", "silva.bacteria"))
-# 	template.path <- c(file.path(data.path, "silva.bacteria.fasta"))
-# }
-# if (reference=="full"){
-
-# new whole references:
-# data.path <- c(file.path(chipster.tools.path,"mothur-silva-reference", "mothur-silva-reference-whole"))
 data.path <- c(file.path(chipster.tools.path, "mothur-silva-reference", "v138.2"))
-# template.path <- c(file.path(data.path,"silva.nr_v132.align"))
 template.path <- c(file.path(data.path, "silva.nr_v138_2.align"))
-# }
 
 # create a symlink, because otherwise the modified reference will go to the reference folder
 system(paste("ln -s ", template.path, " template.fasta", sep = ""))
-
 
 # batch file 1 -pcr.seqs -only if user determined end or start
 
@@ -61,8 +49,7 @@ if (!is.na(start) | !is.na(end)) {
         if (file.exists("reference.fasta")) {
             pcrseqs.options <- paste(
                 pcrseqs.options,
-                "pcr.seqs(fasta=reference.fasta, processors=",
-                chipster.threads.max,
+                "pcr.seqs(fasta=reference.fasta",
                 ", keepdots=F",
                 sep = ""
             )
@@ -76,8 +63,7 @@ if (!is.na(start) | !is.na(end)) {
         # pcrseqs.options <- paste(pcrseqs.options, "pcr.seqs(fasta=", template.path, sep="")
         pcrseqs.options <- paste(
             pcrseqs.options,
-            "pcr.seqs(fasta=template.fasta, processors=",
-            chipster.threads.max,
+            "pcr.seqs(fasta=template.fasta",
             ", keepdots=F",
             sep = ""
         )
@@ -90,7 +76,7 @@ if (!is.na(start) | !is.na(end)) {
         pcrseqs.options <- paste(pcrseqs.options, ", end=", end, sep = "")
     }
     # 	if (keepdots=="yes"){
-    # 		pcrseqs.options <- paste(pcrseqs.options, ", keepdots=F", sep="")
+    pcrseqs.options <- paste(pcrseqs.options, ", keepdots=F", sep = "")
     # 	}
     # 	if (keepdots=="no"){
     # 		pcrseqs.options <- paste(pcrseqs.options, ", keepdots=T", sep="")
@@ -112,6 +98,14 @@ if (file.exists("template.pcr.fasta")) {
     system("mv template.pcr.fasta custom.reference.fasta")
 } else if (file.exists("reference.pcr.fasta")) {
     system("mv reference.pcr.fasta custom.reference.fasta")
+} else if (reference == "own") {
+    if (file.exists("reference.fasta")) {
+        system("mv reference.fasta custom.reference.fasta")
+    } else {
+        stop(
+            "CHIPSTER-NOTE: If you choose to use your own reference, you need to give the fasta file for that as input!"
+        )
+    }
 } else if (file.exists("template.fasta")) {
     system("mv template.fasta custom.reference.fasta")
 }
@@ -144,7 +138,6 @@ alignseqs.options <- paste(
 )
 documentCommand(alignseqs.options)
 write(alignseqs.options, "batch.mth", append = FALSE)
-# write(paste("align.seqs(fasta=reads.fasta, template=", template.path, ")", sep=""), "batch.mth", append=F)
 
 # command
 command <- paste(binary, "batch.mth", ">> log.txt 2>&1")

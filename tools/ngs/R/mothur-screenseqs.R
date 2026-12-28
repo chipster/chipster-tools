@@ -1,9 +1,7 @@
 # TOOL mothur-screenseqs.R: "Screen sequences for several criteria" (Keeps sequences that fulfill user-defined criteria. This tool is based on the Mothur tool screen.seqs.)
 # INPUT a.fasta: "FASTA file" TYPE GENERIC
-# INPUT OPTIONAL a.groups: "Groups file" TYPE MOTHUR_GROUPS
 # INPUT OPTIONAL a.count: "Count file" TYPE MOTHUR_COUNT
 # OUTPUT screened.fasta.gz
-# OUTPUT OPTIONAL screened.groups
 # OUTPUT summary.screened.tsv
 # OUTPUT OPTIONAL screened.count_table
 # PARAMETER OPTIONAL maxambig: "Maximum number of ambiguous bases" TYPE INTEGER (How many ambiguous bases are allowed in a sequence)
@@ -20,6 +18,7 @@
 # ML 03.03.2016
 # ML 17.3.2017 Clarify inputs and outputs
 # ES 1.12.2022 Changed to use new mothur version 1.48
+# HJ 28.12.26 Removed the option to give a group file (current mothur uses count).
 
 # OUTPUT log.txt
 
@@ -49,9 +48,7 @@ screenseqs.options <- paste(screenseqs.options, "screen.seqs(fasta=a.fasta")
 if (file.exists("a.names")) {
     screenseqs.options <- paste(screenseqs.options, " name=a.names", sep = ",")
 }
-if (file.exists("a.groups")) {
-    screenseqs.options <- paste(screenseqs.options, " group=a.groups", sep = ",")
-}
+
 if (file.exists("a.summary")) {
     screenseqs.options <- paste(screenseqs.options, " summary=a.summary", sep = ",")
 }
@@ -112,9 +109,6 @@ system(command)
 system("mv a.good.fasta screened.fasta")
 if (file.exists("a.good.count")) {
     system("mv a.good.count screened.count_table")
-}
-if (file.exists("a.good.groups")) {
-    system("mv a.good.groups screened.groups")
 }
 
 # batch file
