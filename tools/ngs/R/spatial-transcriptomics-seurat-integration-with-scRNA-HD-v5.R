@@ -118,6 +118,14 @@ if (celltype_colnames %in% colnames(ref@meta.data)) {
 
 print(paste0("Idents of the ref: ", head(Idents(ref), 10)))
 
+# If you ever encounter non-integer issues with the following commands, check your scRNAseq reference data.
+# For example SeuratData (panc8) is a collection of 5 different pancreas datasets and thus has non integer values and for that this fixes it
+
+#panc8@assays$RNA$counts <- round(panc8@assays$RNA$counts)
+#panc8$nCount_RNA <- round(panc8$nCount_RNA)
+
+# Apparently RCTD needs integer counts, so round them before use. The workflow should always use non-normalized "counts" for the analysis as we use $counts
+
 counts <- ref[["RNA"]]$counts
 cluster <- as.factor(ref[[celltype_colnames, drop = TRUE]])
 nUMI <- ref$nCount_RNA
