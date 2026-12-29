@@ -86,27 +86,8 @@ plots <- list(
 
 plots <- rev(plots)
 
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-output_dir <- file.path(getwd(), "Celltype_plots")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
-
-# Number the files so that the PDF pages keep the plotting order
-png_files <- file.path(output_dir, sprintf("%02d_%s.png", seq_along(plots), names(plots)))
-
-for (i in seq_along(plots)) {
-    agg_png(
-        filename = png_files[i],
-        width = 12,
-        height = 8,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[i]])
-    dev.off()
-}
-
-images <- image_read(png_files)
-image_write(images, format = "pdf", path = "celltypes_of_interest.pdf", density = 300)
+save_plots_as_pdf(plots, "celltypes_of_interest.pdf", "/celltypes_interest_plots")
 
 # EOF

@@ -21,10 +21,6 @@
 # EK 11.04.2017 Renamed tool, changed names file to count file, removed qual file, modified summary to show total seqs
 # ES 28.12.2022 updated to new Mothur version and to use runtime R-4.1.1, updated count file to look nicer, not in compressed format
 
-# OUTPUT trim.groups
-# OUTPUT OPTIONAL reads.trim.names
-# OUTPUT OPTIONAL trim.unique.qual
-
 source(file.path(chipster.common.lib.path, "tool-utils.R"))
 source(file.path(chipster.common.lib.path, "zip-utils.R"))
 
@@ -36,6 +32,16 @@ unzipIfGZipFile("reads")
 binary <- c(file.path("/opt/chipster/tools", "mothur", "mothur"))
 version <- system(paste(binary, "--version"), intern = TRUE)
 documentVersion("Mothur", version)
+
+# Check if samples names on oligos file contain hyphens
+oligos.test <- readLines("reads.oligos", warn = FALSE)
+if (any(grepl("-", oligos.test, fixed = TRUE))) {
+    stop(paste(
+        "CHIPSTER-NOTE: Sample names can't contain - in this tool. Please rename these:",
+        paste(oligos.test[grepl("-", oligos.test, fixed = TRUE)], collapse = ", ")
+    ))
+}
+rm(oligos.test)
 
 if (isFastq("reads", 2)) {
     file.rename("reads", "reads.fastq")
@@ -96,8 +102,6 @@ if (!is.na(bdiffs)) {
 trimseqs.options <- paste(trimseqs.options, ", processors=", chipster.threads.max, sep = "")
 trimseqs.options <- paste(trimseqs.options, ")", sep = "")
 
-# stop(paste('CHIPSTER-NOTE: ', trimseqs.options))
-
 # Batch file 1 for trim.seqs and unique.seqs
 documentCommand(trimseqs.options)
 write(trimseqs.options, "trim.mth", append = FALSE)
@@ -116,22 +120,9 @@ write(countseqs.options, "countseqs.mth", append = FALSE)
 command <- paste(binary, "countseqs.mth", "> log3.txt")
 system(command)
 
-
-# rename fasta and count file # groups file
+# rename fasta and count file
 system("mv reads.trim.unique.fasta trim.unique.fasta")
 system("mv reads.trim.unique.full.count_table trim.unique.count_table")
-# system("mv reads.groups trim.groups")
-
-# Batch file 2 for count.seqs
-# countseqs.options <- paste("count.seqs(name=reads.trim.names, group=trim.groups, compress=f)",sep = "")
-# documentCommand(countseqs.options)
-# write(countseqs.options,"batch.mth",append = FALSE)
-# command
-# command <- paste(binary,"batch.mth",">> log.txt")
-# run
-# system(command)
-# rename count file
-# system("mv reads.trim.count_table trim.unique.count_table")
 
 # Batch file 3 for summary.seqs
 summaryseqs.options <- paste("summary.seqs(fasta=trim.unique.fasta, count=trim.unique.count_table")
@@ -143,16 +134,7 @@ command <- paste(binary, "summary.mth", "> log_raw.txt")
 # run
 system(command)
 
-# Make trim.unique.qual
-# if (file.exists("reads.trim.qual")){
-# 	system("grep '>' trim.unique.fasta | cut -c 2- > reads.trim.unique.list")
-# 	system("perl -ne 'if(/^>(\\S+)/){$c=$i{$1}}$c?print:chomp;$i{$_}=1 if @ARGV' reads.trim.unique.list reads.trim.qual > trim.unique.qual")
-# }
-
 # Postprocess output files
 system("grep -A 10 Start log_raw.txt > summary.trim.unique2.tsv")
 # Remove one tab to get the column naming look nice:
 system("sed 's/^		/	/' summary.trim.unique2.tsv > summary.trim.unique.tsv")
-
-# system("mv reads.trim.names reads.trim.names.txt")
-# system("mv reads.groups reads.groups.txt")

@@ -33,7 +33,7 @@ file.list <- scan("tar.contents", what = "", sep = "\n")
 if (length(file.list) == 0) {
     stop(paste("CHIPSTER-NOTE: ", "It seems your input file is not a valid Tar package. Please check your input file."))
 }
-# Check if tar packa contains folders
+# Check if tar package contains folders
 if (any(grepl("/", file.list))) {
     stop(paste(
         "CHIPSTER-NOTE: ",
@@ -54,7 +54,7 @@ filenames <- safe_name(list.files("input_folder"))
 # Mothur uses - to separate the files in the fasta= and groups= lists
 if (any(grepl("-", filenames, fixed = TRUE))) {
     stop(paste(
-        "CHIPSTER-NOTE: File names can't contain - in this tool. Please rename these:",
+        "CHIPSTER-NOTE: File names can't contain - in the OTU workflow. Please rename these files:",
         paste(filenames[grepl("-", filenames, fixed = TRUE)], collapse = ", ")
     ))
 }

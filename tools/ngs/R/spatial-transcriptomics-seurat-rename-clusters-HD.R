@@ -12,8 +12,6 @@
 
 # 2026-07-15 JV
 
-# Pretty much Seurat Visium HD vignette code.
-
 # In this tool Spatial.008um assay is always used by default, for now.
 
 library(Seurat)
@@ -120,30 +118,14 @@ p1 <- SpatialDimPlot(
     plot_annotation(title = "Each renamed cluster highlighted")
 
 # Save the plots as PNGs and combine them into a PDF, a vector PDF of HD data gets huge
-output_dir <- paste0(getwd(), "/Renamed_clusters_plots")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 plots <- list(p0 = p, p1 = p1)
 
-#plots <- rev(plots)
+# Save plots
 
-for (nm in names(plots)) {
-    agg_png(
-        filename = file.path(output_dir, paste0(nm, ".png")),
-        width = 10,
-        height = 10,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[nm]])
-    dev.off()
-}
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-png_files <- sort(list.files(output_dir, pattern = "\\.png$", full.names = TRUE))
-
-images <- image_read(png_files)
-image_write(images, format = "pdf", path = "spatial_plot_renamed_clusters.pdf")
+save_plots_as_pdf(plots, "spatial_plot_renamed_clusters.pdf", "/Renamed_clusters_plots")
 
 save(seurat_obj, file = "seurat_obj_clusters_renamed.Robj")
 

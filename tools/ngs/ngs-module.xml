@@ -73,6 +73,7 @@
 		<tool>samtools-index-fasta.R</tool>
 		<tool>fastx-renamer.R</tool>
 		<tool>fastx-collapser.R</tool>
+		<tool>hyphen-replace.R</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortBed.java</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortGtf.java</tool>
 		<tool>fi.csc.chipster.tools.ngs.SortTsv.java</tool>

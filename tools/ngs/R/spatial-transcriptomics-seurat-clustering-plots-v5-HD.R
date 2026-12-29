@@ -1,7 +1,7 @@
 # TOOL spatial-transcriptomics-seurat-clustering-plots-v5-HD.R: "Seurat v5 -Plot clusters" (When provided with a Visium HD Seurat object with cluster information, this tool visualizes clusters on a UMAP plot and on their spatial location. This allows you to plot clusters with new names, if you have annotated the clusters.)
 # INPUT seurat_object.Robj: "Seurat object" TYPE GENERIC
 # OUTPUT OPTIONAL clustering_plots.pdf
-# PARAMETER banksy: "Plot for BANKSY clusters" TYPE [TRUE: yes, FALSE: no] DEFAULT FALSE (Select yes if you identified spatially defined tissue domains with BANKSY.)
+# PARAMETER banksy: "Plot for BANKSY clusters" TYPE [TRUE: yes, FALSE: no] DEFAULT TRUE (Select yes if you identified spatially defined tissue domains with BANKSY.)
 # RUNTIME R-4.5.1-visium-hd
 # SLOTS 4
 # TOOLS_BIN ""
@@ -34,21 +34,11 @@ documentVersion("Seurat", package.version("Seurat"))
 # } else {
 #     selected.reduction <- "pca"
 # }
-#print(Assays(seurat_obj))
-
-#print(Reductions(seurat_obj))
-
-#print(colnames(seurat_obj@meta.data))
 
 # Add png to pdf method here at some point, currently pdf size can be over 0.5Gb...
 
 assay_names <- Assays(seurat_obj) # [1] "Spatial.008um" "Spatial.016um" "sketch"
 
-
-# Add also a banksy param that decides which plots are drawn -> Makes this tool more efficient
-
-output_dir <- paste0(getwd(), "/Plot_clusters")
-dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 plots <- list()
 
@@ -212,31 +202,8 @@ if (banksy) {
 
 # Actually plot the pngs and knit into pdf
 
-for (i in names(plots)) {
-    agg_png(
-        filename = file.path(output_dir, paste0(i, ".png")),
-        width = 10,
-        height = 10,
-        res = 300,
-        bitsize = 16,
-        units = "in"
-    )
-    print(plots[[i]])
-    dev.off()
-}
+source(file.path(chipster.common.lib.path, "image-save.R"))
 
-png_files <- list.files(
-    output_dir,
-    pattern = "\\.png$",
-    full.names = TRUE
-)
-
-# Sort them so the PDF follows assay -> plot order
-png_files <- sort(png_files)
-
-# Read all PNGs
-images <- image_read(png_files)
-
-image_write(images, format = "pdf", path = "clustering_plots.pdf")
+save_plots_as_pdf(plots, "clustering_plots.pdf", "/Plot_clusters")
 
 # EOF
