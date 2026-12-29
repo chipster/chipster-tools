@@ -251,8 +251,10 @@ for (i in seq_along(assay_names)) {
         )
         # Copy projected labels into the standard per-assay cluster column so
         # the rest of the loop (SpatialDimPlot) works the same as the non-sketch path.
-        seurat_obj[[cluster_bin]] <- seurat_obj$seurat_cluster.projected
+        #seurat_obj[[cluster_bin]] <- seurat_obj$seurat_cluster.projected
 
+        # Makes the cluster numbers go in order.
+        seurat_obj[[cluster_bin]] <- factor(as.numeric(seurat_obj$seurat_cluster.projected))
         # Switch to the full assay for plotting
         DefaultAssay(seurat_obj) <- assay_bin
 
