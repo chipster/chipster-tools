@@ -104,7 +104,7 @@ seurat_obj@meta.data$orig.ident <- sample_name
 pdf(file = "QC_plots.pdf", width = 13, height = 7)
 
 seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-|^mt-|^Mt-")
-seurat_obj[["percent.hb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^Hb.*-|^HB.*")
+seurat_obj[["percent.hb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^Hb.*-|^HB[^(P|E|S)]") #^HB[^(P|E|S)]" <- this takes ONLY human HEMOGLOBIN genes. There are other HB-starting non-hemoglobin genes in humans. So HBP for example is not taken (not a hemoglobin gene). https://nbisweden.github.io/workshop-scRNAseq/labs/seurat/seurat_01_qc.html
 seurat_obj[["percent.rb"]] <- PercentageFeatureSet(seurat_obj, pattern = "^RPS|^RPL|^rps|^rpl|^Rps|^Rpl")
 
 VlnPlot(seurat_obj, features = c("nCount_Spatial", "nFeature_Spatial"), pt.size = 0.1, ncol = 2) + NoLegend()
