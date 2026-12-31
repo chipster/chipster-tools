@@ -1,4 +1,4 @@
-# TOOL spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R: "Seurat v5 -Integrate with scRNA-seq data" (Predicts cell types for Visium HD bins with Robust Cell Type Decomposition, RCTD, using an annotated scRNA-seq reference.)
+# TOOL spatial-transcriptomics-seurat-integration-with-scRNA-HD-v5.R: "Seurat v5 -Integrate with scRNA-seq data using RCTD" (Predicts cell types for Visium HD bins with Robust Cell Type Decomposition, RCTD, using an annotated scRNA-seq reference.)
 # INPUT seurat_obj_clustering.Robj: "Visium HD Seurat object" TYPE GENERIC
 # INPUT scRNAseq_ref.Rds: "Reference scRNA-seq Seurat object" TYPE GENERIC
 # OUTPUT RCTD_cell_type_plots.pdf
