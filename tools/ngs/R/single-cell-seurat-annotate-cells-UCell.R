@@ -1,4 +1,4 @@
-# TOOL single-cell-seurat-annotate-cells-UCell.R: "Seurat v5 - Annotate cells with UCell" (You can use this tool to annotate the cells and clusters with own cell types and gene sets.)
+# TOOL single-cell-seurat-annotate-cells-UCell.R: "Seurat v5 -Annotate cells with UCell" (You can use this tool to annotate the cells and clusters with own cell types and gene sets.)
 # INPUT seurat_obj.Robj: "Seurat object. Has to be pre-processed so that it contains UMAP information" TYPE GENERIC
 # INPUT OPTIONAL celltypes_markers.tsv: "Cell types and gene sets" TYPE GENERIC
 # OUTPUT UCell_Plots.pdf
