@@ -230,7 +230,7 @@ p_highlight2 <- SpatialDimPlot(
 plots[["highlight_all_types"]] <- p_highlight2
 
 # Distribution of the cell types across the BANKSY clusters (Seurat vignette code),
-# or across the Seurat clusters if BANKSY hasn't been run
+
 if ("BANKSY" %in% Reductions(seurat_obj) && "banksy_cluster" %in% colnames(seurat_obj@meta.data)) {
     plot_cell_types_banksy <- function(data, label) {
         p <- ggplot(data, aes(x = get(label), y = n, fill = full_first_type)) +
@@ -254,30 +254,30 @@ if ("BANKSY" %in% Reductions(seurat_obj) && "banksy_cluster" %in% colnames(seura
 
     p_banksy <- plot_cell_types_banksy(cell_type_banksy_counts, "banksy_cluster")
     plots[["banksy_cell_types"]] <- p_banksy
-} else {
-    plot_cell_types_seurat <- function(data, label) {
-        p <- ggplot(data, aes(x = get(label), y = n, fill = full_first_type)) +
-            geom_bar(stat = "identity", position = "stack") +
-            geom_text(
-                aes(label = ifelse(n >= min_count_to_show_label, full_first_type, "")),
-                position = position_stack(vjust = 0.5),
-                size = 2
-            ) +
-            xlab(label) +
-            ylab("# of Spots") +
-            ggtitle(paste0("Distribution of Cell Types across ", label)) +
-            theme_minimal()
-    }
+} # else if ("seurat_cluster.projected" %in% colnames(seurat_obj@meta.data)) {
+#     plot_cell_types_seurat <- function(data, label) {
+#         p <- ggplot(data, aes(x = get(label), y = n, fill = full_first_type)) +
+#             geom_bar(stat = "identity", position = "stack") +
+#             geom_text(
+#                 aes(label = ifelse(n >= min_count_to_show_label, full_first_type, "")),
+#                 position = position_stack(vjust = 0.5),
+#                 size = 2
+#             ) +
+#             xlab(label) +
+#             ylab("# of Spots") +
+#             ggtitle(paste0("Distribution of Cell Types across ", label)) +
+#             theme_minimal()
+#     }
 
-    cell_type_seurat_counts <- seurat_obj[[]] %>%
-        dplyr::filter(full_first_type %in% known_types) %>%
-        dplyr::count(full_first_type, seurat_cluster.projected)
+#     cell_type_seurat_counts <- seurat_obj[[]] %>%
+#         dplyr::filter(full_first_type %in% known_types) %>%
+#         dplyr::count(full_first_type, seurat_cluster.projected)
 
-    min_count_to_show_label <- 20
+#     min_count_to_show_label <- 20
 
-    seurat_cell_types <- plot_cell_types_seurat(cell_type_seurat_counts, "seurat_cluster.projected")
-    plots[["seurat_cell_types"]] <- seurat_cell_types
-}
+#     seurat_cell_types <- plot_cell_types_seurat(cell_type_seurat_counts, "seurat_cluster.projected")
+#     plots[["seurat_cell_types"]] <- seurat_cell_types
+# }
 
 p <- SpatialDimPlot(seurat_obj)
 plots[["spatial"]] <- p
