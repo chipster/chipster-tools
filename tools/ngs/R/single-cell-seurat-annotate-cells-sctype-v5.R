@@ -1,4 +1,4 @@
-# TOOL single-cell-seurat-annotate-cells-sctype-v5.R: "Seurat v5 - Annotate cells with ScType" (You can use this tool to automatically annotate cells using ScType)
+# TOOL single-cell-seurat-annotate-cells-sctype-v5.R: "Seurat v5 -Annotate cells with ScType" (You can use this tool to automatically annotate cells using ScType)
 # INPUT seurat_obj.Robj: "Seurat object. Has to be pre-processed so that it contains UMAP information." TYPE GENERIC
 # OUTPUT OPTIONAL ScType_Plots.pdf
 # OUTPUT OPTIONAL seurat_obj_sctype_annotations.Robj
