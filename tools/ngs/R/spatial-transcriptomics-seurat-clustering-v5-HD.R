@@ -1,4 +1,4 @@
-# TOOL spatial-transcriptomics-seurat-clustering-v5-HD.R: "Seurat v5 -Clustering" (This tool clusters Visium HD data using graph-based approach and visualizes clusters on UMAP plot. For 8 µm assays, a sketch-based workflow is used: a representative subset of bins is clustered in memory, and the results are then projected back to all bins. This improves performance, especially for identifying rare and spatially restricted groups.)
+# TOOL spatial-transcriptomics-seurat-clustering-v5-HD.R: "Seurat v5 -Cluster bins" (This tool clusters Visium HD data using graph-based approach and visualizes clusters on UMAP plot. For 8 µm assays, a sketch-based workflow is used: a representative subset of bins is clustered in memory, and the results are then projected back to all bins. This improves performance, especially for identifying rare and spatially restricted groups.)
 # INPUT seurat_object.Robj: "Seurat object" TYPE GENERIC
 # OUTPUT OPTIONAL seurat_obj_clustering.Robj
 # OUTPUT OPTIONAL clustering_plots.pdf
