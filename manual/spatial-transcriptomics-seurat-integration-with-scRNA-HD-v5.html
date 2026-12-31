@@ -7,48 +7,62 @@
 
 <body>
 
-    <h2>Seurat V5 - Find marker genes for all clusters </h2>
+    <h2>Seurat V5 - Integrate with scRNA-seq data </h2>
 
     <h3>Description</h3>
 
     <p>
-        Given a Seurat object of Visium HD data with cluster information, this tool identifies marker genes for all clusters. Each cluster is compared to all the other spots. 
-        The top 5 marker genes for each cluster are visualized as a heatmap.
+        This tool assigns cell types to Visium HD data with the Robust Cell Type Decomposition (RCTD) method using annotated scRNA-seq data as a reference.
     </p>
 
     <h3>Parameters</h3>
     <ul>
-        <li>Assay to use [Spatial.008um]</li>
-        <li>Was sketch clustering used for 8 bin assay [no]</li>
-        <li>Test for differential expression (wilcox, MAST)[wilcox]</li>
-        <li>Report only positive marker genes [yes]</li>
-        <li>Limit testing to genes which are expressed in at least this fraction of spots [0.25]</li>
-        <li>Limit testing to genes which show at least this fold change [0.1]</li>
-        <li>Label size of the plots [3]</li>
-        <li>Width of the plot [10]</li>
-        <li>Height of the plot [10]</li>
-        <!--<li>Reduction to use [PCA]</li>-->
+        <li>Column name of the cell type information in the scRNA-seq Seurat object</li>
+        <li>Number of dimensions to use for PCA and UMAP [30]</li>
+        <li>Cell types to highlight in the plots</li>
     </ul>
 
 
     <h3>Details</h3>
 
     <p>
-        As input, give a Seurat object containing cluster information. Differentially expressed genes are by default detected using a Wilcoxon Rank Sum test. 
-        Alternatively, you can select MAST, which identifies differentially expressed genes between two groups of cells using a hurdle model tailored to scRNA-seq data.
-        By default the tool lists only positive marker genes, in other words those genes that are more highly expressed in the cluster of interest if compared to all other spots.
+    Given a Visium HD Seurat object, this tool takes the 8 um assay and sketches it for computational efficiency.
+    It applies RCTD to annotate the 50 000 sketched bins, and then projects these annotations to the full HD dataset. Bins without an RCTD annotation are labelled "Unknown".
     </p>
 
     <p>
-    In order to speed up testing, you can limit testing to genes which are detected in a minimum fraction of spots in either of the two populations. 
-    You can also limit testing to genes that show a minimum fold change between the two groups. Please note that increasing the threshold can miss weaker signals.
+    The tool will highlight selected cell types on the tissue image. If the cell types you selected were not found in the RCTD results, the tool will inform you about this.
+    The tool will also produce individual spatial plots for each cell type present in the reference.
+    </p>
+
+    <p>
+    If your Visium HD Seurat object contained BANKSY cluster information, the tool will look for associations between the scRNA-seq labels of individual bins and their tissue domain identity, as assigned by BANKSY clusters.
+    It will plot the distribution of cell types across BANKSY clusters. 
+    Based on discovering which BANKSY clusters certain cell types fall in, the tool will rename the clusters accordingly.
+    If your Visium HD Seurat object did not contain BANKSY cluster information but it had Seurat cluster information instead, the tool will use Seurat clusters for the above-mentioned steps.
+    </p>
+
+    <p>
+    For more information and citation, please see 
+        <ul>
+                <li>the Seurat vignette <a href="https://satijalab.org/seurat/articles/visiumhd_analysis_vignette#integration-with-scrna-seq-data-deconvolution">
+                Analysis, visualization, and integration of Visium HD spatial datasets with Seurat</a></li>
+                <li>the RCTD vignette <a href="https://raw.githack.com/dmcable/spacexr/master/vignettes/spatial-transcriptomics.html">
+                Applying RCTD to Spatial Transcriptomics Data</a></li>
+        </ul> 
     </p>
 
     <h3>Output</h3>
 
     <ul>
-        <li>markers_{assay}.tsv: A table containing marker genes for each cluster</li>
-        <li>markers_{assay}.pdf: A heatmap of the top 5 marker genes for each cluster</li>
+        <li>seurat_obj_integrated.Robj containing the cell type annotations</li>
+        <li>RCTD_cell_type_plots.pdf containing 
+            <ul>
+                <li>a spatial plot of the selected cell types</li>
+                <li>individual spatial plots for each reference cell type</li>
+                <li>the distribution of cell types across BANKSY clusters</li>
+            </ul>
+        </li>
     </ul>
 
 
