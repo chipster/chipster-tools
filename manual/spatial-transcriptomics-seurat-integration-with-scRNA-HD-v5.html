@@ -7,7 +7,7 @@
 
 <body>
 
-    <h2>Seurat V5 - Integrate with scRNA-seq data </h2>
+    <h2>Seurat V5 - Integrate with scRNA-seq data using RCTD</h2>
 
     <h3>Description</h3>
 
@@ -32,14 +32,12 @@
 
     <p>
     The tool will highlight selected cell types on the tissue image. If the cell types you selected were not found in the RCTD results, the tool will inform you about this.
-    The tool will also produce individual spatial plots for each cell type present in the reference.
+    Additional spatial plots show all found cell types, together and individually.
     </p>
 
     <p>
     If your Visium HD Seurat object contained BANKSY cluster information, the tool will look for associations between the scRNA-seq labels of individual bins and their tissue domain identity, as assigned by BANKSY clusters.
-    It will plot the distribution of cell types across BANKSY clusters. 
-    Based on discovering which BANKSY clusters certain cell types fall in, the tool will rename the clusters accordingly.
-    If your Visium HD Seurat object did not contain BANKSY cluster information but it had Seurat cluster information instead, the tool will use Seurat clusters for the above-mentioned steps.
+    It will plot the distribution of cell types across BANKSY clusters.
     </p>
 
     <p>
@@ -60,6 +58,7 @@
             <ul>
                 <li>a spatial plot of the selected cell types</li>
                 <li>individual spatial plots for each reference cell type</li>
+                <li>spatial plot showing all reference cell type on tissue image</li>
                 <li>the distribution of cell types across BANKSY clusters</li>
             </ul>
         </li>
